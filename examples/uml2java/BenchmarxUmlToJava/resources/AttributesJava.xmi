@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="ASCII"?>
+<java:CompilationUnit xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:java="platform:/plugin/Java/model/Java.ecore">
+  <packageDecl name="model"/>
+  <typeDeclarations xsi:type="java:ClassDeclaration" name="Person" visibility="public">
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private" isFinal="true">
+      <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <fragments name="name"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getName">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="name"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private">
+      <annotations>
+        <type name="Nullable"/>
+      </annotations>
+      <type xsi:type="java:PrimitiveType" kind="int"/>
+      <fragments name="age"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getAge">
+      <returnType xsi:type="java:PrimitiveType" kind="int"/>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="age"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="setAge">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="age">
+        <type xsi:type="java:PrimitiveType" kind="int"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private">
+      <type xsi:type="java:ClassOrInterfaceType" name="List">
+        <typeArguments>
+          <bound xsi:type="java:ClassOrInterfaceType" name="String"/>
+        </typeArguments>
+      </type>
+      <fragments name="nicknames"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getNicknames">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="List">
+        <typeArguments>
+          <bound xsi:type="java:ClassOrInterfaceType" name="String"/>
+        </typeArguments>
+      </returnType>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="nicknames"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="addNicknames">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="nickname">
+        <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="removeNicknames">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="nickname">
+        <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getFullName">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NullLiteral"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private" isFinal="true">
+      <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <fragments name="ssn"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getSsn">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="ssn"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private" isStatic="true">
+      <type xsi:type="java:PrimitiveType" kind="int"/>
+      <fragments name="counter"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getCounter" isStatic="true">
+      <returnType xsi:type="java:PrimitiveType" kind="int"/>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="counter"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="setCounter" isStatic="true">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="counter">
+        <type xsi:type="java:PrimitiveType" kind="int"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private">
+      <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <fragments name="title">
+        <initializer xsi:type="java:StringLiteral" value="n/a"/>
+      </fragments>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getTitle">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="title"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="setTitle">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="title">
+        <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+  </typeDeclarations>
+</java:CompilationUnit>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="ASCII"?>
+<java:CompilationUnit xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:java="platform:/plugin/Java/model/Java.ecore">
+  <packageDecl name="model"/>
+  <typeDeclarations xsi:type="java:ClassDeclaration" name="Employee" visibility="public">
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private">
+      <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <fragments name="name"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getName">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="name"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="setName">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="name">
+        <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+  </typeDeclarations>
+  <typeDeclarations xsi:type="java:ClassDeclaration" name="Organisation" visibility="public">
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private">
+      <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <fragments name="name"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getName">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="name"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="setName">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="name">
+        <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+  </typeDeclarations>
+</java:CompilationUnit>

@@ -1,0 +1,664 @@
+% Compilation: pdflatex state2impl-correspondence-rules.tex (twice for references)
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue!60!black, urlcolor=blue!60!black,
+  pdftitle={state2impl: Correspondence Rules}, pdfauthor={BenchmarX state2impl}}
+
+\lstdefinelanguage{SC}{
+  morekeywords={statechart, region, state, composite, final, pseudo, initial, entry, exit, on},
+  sensitive=true,
+  morecomment=[l]{//},
+}
+\lstdefinestyle{sc}{
+  language=SC,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries\color{blue!60!black},
+  commentstyle=\itshape\color{green!40!black},
+  frame=single,
+  framerule=0.3pt,
+  framesep=4pt,
+  breaklines=true,
+}
+\lstdefinestyle{java}{
+  language=Java,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries\color{blue!60!black},
+  commentstyle=\itshape\color{green!40!black},
+  frame=single,
+  framerule=0.3pt,
+  framesep=4pt,
+  breaklines=true,
+  showstringspaces=false,
+}
+
+% inline code snippets (texttt-based: safe inside tables and with all
+% special characters written in escaped form)
+\newcommand{\scin}[1]{\texttt{#1}}
+\newcommand{\jain}[1]{\texttt{#1}}
+% rule environment with a numbered rule name
+\newcounter{rule}
+\newcommand{\ruleref}[1]{\textsc{#1}}
+
+\title{The \texttt{state2impl} Benchmark in Detail\\
+\large Correspondence Rules between Hierarchical Statecharts\\ and Their Java Implementation in the Enum + Switch Pattern}
+\author{Thomas Buchmann}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This document specifies the consistency relation of the \texttt{state2impl}
+benchmark: which constructs of a hierarchical statechart correspond to which
+constructs of its Java implementation, under which conditions, and how each
+direction computes the counterpart. The implementation pattern is fixed to
+\emph{enum + switch}: every state becomes an enum constant, event dispatch
+happens in one \jain{switch} statement per event, and the state hierarchy of
+composite states is encoded by nesting switches. Guards and actions are
+\emph{opaque} expression strings on the model side that materialise as real
+Java expressions on the code side and are preserved verbatim across
+propagations. For every rule we give the applicability condition, the forward
+and backward reading, and one worked example.
+\end{abstract}
+
+\tableofcontents
+
+\section{Overview and Notation}
+\label{sec:overview}
+
+\paragraph{Source side: Statechart metamodel.}
+The statechart consists of a \scin{statechart} (the machine) containing
+\emph{regions}; a region contains \emph{vertices} and \emph{transitions}.
+Vertices are either \emph{states} (simple, composite, or final) or
+\emph{pseudostates} (in the core benchmark: only the initial pseudostate).
+States may carry opaque \scin{entry} and \scin{exit} action strings;
+transitions carry an event \scin{trigger}, an opaque \scin{guard} string, and
+an opaque \scin{action} string. A composite state owns one sub-region, whose
+vertices form its sub-states.
+
+\paragraph{Target side: Java metamodel.}
+The target is a compilation unit in the Java metamodel of the \texttt{uml2java}
+example, restricted to the constructs of the fixed pattern: class and enum
+declarations, fields, methods, \jain{switch} statements with cases,
+\jain{if} statements, assignments, binary and unary expressions, method calls,
+and expression statements.
+
+\paragraph{Textual notation for statecharts.}
+Examples use the canonical rendering of the benchmark oracle:
+\begin{lstlisting}[style=sc]
+statechart TrafficLight
+region
+  state red
+  state green
+  pseudo init initial
+  -> red on switch [ready] / log()
+\end{lstlisting}
+Vertices are listed as \scin{state}/\scin{composite}/\scin{final}/\scin{pseudo}
+lines (with \scin{entry / a} / \scin{exit / a} annotations for states);
+transitions as \scin{-> target on trigger [guard] / action} lines inside the
+region.
+
+\paragraph{Direction of reading.}
+Each rule below is stated as
+\[
+\textit{condition} \;\Longrightarrow\; \textit{source construct} \;\leftrightarrow\; \textit{target construct}
+\]
+followed by the forward reading (statechart $\to$ Java, implemented by
+\texttt{State2Java}), the backward reading (Java $\to$ statechart, implemented
+by \texttt{Java2State}), and an example. Table~\ref{tab:rules} summarises all
+rules.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Rule} & \textbf{Statechart} & \textbf{Java} & \textbf{Condition}\\
+\midrule
+\ruleref{Machine} & StateMachine & ClassDeclaration & always\\
+\ruleref{TopStates} & top-level states & enum constants of \jain{<M>State} & state is in top region\\
+\ruleref{Composite} & composite state $C$ & enum \jain{CState} + field \jain{c} & $C$ has sub-region\\
+\ruleref{SubStates} & sub-states of $C$ & enum constants of \jain{CState} & ---\\
+\ruleref{Initial} & initial pseudostate & \jain{state} field initializer & exactly one initial\\
+\ruleref{Event} & event trigger $e$ & method \jain{on<E>} & $e$ used by $\ge 1$ transition\\
+\ruleref{Transition} & transition & case body statements & ---\\
+\ruleref{Guard} & guard string & \jain{if} condition & guard non-empty\\
+\ruleref{Action} & action string & expression statement & action non-empty\\
+\ruleref{EntryExit} & entry/exit actions & hook methods \jain{enter<S>}/\jain{exit<S>} & action non-empty\\
+\ruleref{Opaque} & guard/action strings & Java expressions & parseable subset\\
+\bottomrule
+\end{tabular}
+\caption{Summary of correspondence rules.}
+\label{tab:rules}
+\end{table}
+
+\section{The Rules}
+\label{sec:rules}
+
+% ---------------------------------------------------------------
+\subsection{\ruleref{Machine}: State Machine $\leftrightarrow$ Class}
+\label{sec:machine}
+
+\paragraph{Condition.} Always (one class per state machine; the benchmark
+synchronises exactly one machine with one compilation unit).
+
+\paragraph{Forward.} The machine name $M$ becomes the name of a public class
+$M$ in the compilation unit.
+
+\paragraph{Backward.} The first class declaration of the compilation unit
+becomes the machine; its name becomes the machine name.
+
+\paragraph{Example.}
+\begin{center}
+\begin{minipage}{0.42\textwidth}
+\begin{lstlisting}[style=sc]
+statechart TrafficLight
+region
+\end{lstlisting}
+\end{minipage}
+$\;\Longleftrightarrow\;$
+\begin{minipage}{0.48\textwidth}
+\begin{lstlisting}[style=java]
+public class TrafficLight {
+}
+\end{lstlisting}
+\end{minipage}
+\end{center}
+
+% ---------------------------------------------------------------
+\subsection{\ruleref{TopStates}: Top-Level States $\leftrightarrow$ Enum Constants}
+\label{sec:topstates}
+
+\paragraph{Condition.} The state is a vertex of the machine's top-level
+region (simple, composite, or final state).
+
+\paragraph{Forward.} Every top-level state $S$ becomes a constant of the enum
+\jain{<M>State} (one enum per machine, named $M$\texttt{State}). The state
+name is preserved \emph{verbatim} as the constant name. Constants are emitted
+sorted by name (deterministic output).
+
+\paragraph{Backward.} Every constant of the \jain{<M>State} enum becomes a
+state of the top region. A constant whose name has a matching
+\jain{<C>State} enum (rule \ruleref{Composite}) becomes a composite state; a
+constant whose name starts with \jain{Final} becomes a final state; otherwise
+a simple state.
+
+\paragraph{Example.}
+\begin{center}
+\begin{minipage}{0.42\textwidth}
+\begin{lstlisting}[style=sc]
+statechart TrafficLight
+region
+  state red
+  state green
+\end{lstlisting}
+\end{minipage}
+$\;\Longleftrightarrow\;$
+\begin{minipage}{0.48\textwidth}
+\begin{lstlisting}[style=java]
+public class TrafficLight { }
+enum TrafficLightState {
+  green, red
+}
+\end{lstlisting}
+\end{minipage}
+\end{center}
+
+% ---------------------------------------------------------------
+\subsection{\ruleref{Composite}: Composite State $\leftrightarrow$ Sub-Enum + Field}
+\label{sec:composite}
+
+\paragraph{Condition.} The state is a composite state $C$ (i.e.\ it owns a
+sub-region).
+
+\paragraph{Forward.} A composite state $C$ additionally yields:
+\begin{enumerate}[nosep]
+  \item an enum \jain{<C>State} holding the sub-states (rule
+        \ruleref{SubStates}), and
+  \item a private field \jain{<c> c} of type \jain{<C>State}, where
+        \jain{<c>} is the decapitalised name of $C$; its initializer is the
+        target of $C$'s initial pseudostate, if present (rule
+        \ruleref{Initial} applied to the sub-region).
+\end{enumerate}
+
+\paragraph{Backward.} An enum \jain{<C>State} (other than the machine enum)
+together with a field \jain{c} of that type identifies the composite state
+$C$ in the top region; the field initializer determines the sub-region's
+initial state.
+
+\paragraph{Example.} Composite state \scin{Operational} with sub-states
+\scin{idle} and \scin{running}, initially \scin{idle}:
+\begin{center}
+\begin{minipage}{0.42\textwidth}
+\begin{lstlisting}[style=sc]
+statechart Machine
+region
+  state off
+  composite Operational
+    region
+      state idle
+      state running
+      pseudo init initial
+      -> idle
+\end{lstlisting}
+\end{minipage}
+$\;\Longleftrightarrow\;$
+\begin{minipage}{0.48\textwidth}
+\begin{lstlisting}[style=java]
+public class Machine {
+  private MachineState state = off;
+  private OperationalState operational
+      = idle;
+}
+enum MachineState { Operational, off }
+enum OperationalState { idle, running }
+\end{lstlisting}
+\end{minipage}
+\end{center}
+
+% ---------------------------------------------------------------
+\subsection{\ruleref{SubStates}: Sub-States $\leftrightarrow$ Constants of the Sub-Enum}
+\label{sec:substates}
+
+\paragraph{Condition.} The state is a vertex of the (single) sub-region of a
+composite state.
+
+\paragraph{Forward.} As in rule \ruleref{TopStates}, but the constants go
+into the composite's enum \jain{<C>State} instead of the machine enum.
+
+\paragraph{Backward.} Constants of \jain{<C>State} become states of $C$'s
+sub-region.
+
+\paragraph{Example.} See rule \ruleref{Composite}: \scin{idle} and
+\scin{running} $\leftrightarrow$ the constants of
+\jain{OperationalState}.
+
+% ---------------------------------------------------------------
+\subsection{\ruleref{Initial}: Initial Pseudostate $\leftrightarrow$ Field Initializer}
+\label{sec:initial}
+
+\paragraph{Condition.} The region contains an initial pseudostate with
+exactly one outgoing transition.
+
+\paragraph{Forward.} The initial pseudostate is \emph{not} represented as a
+construct of its own: the target of its transition becomes the initializer of
+the region's state variable (\jain{state} for the top region, \jain{<c>} for
+a composite's sub-region). If the region has no initial pseudostate, the field
+has no initializer.
+
+\paragraph{Backward.} A \jain{NameExpression} initializer of the
+\jain{state} field yields an initial pseudostate (named \jain{init}) with a
+transition to the state named by the initializer. The same holds per composite
+field \jain{<c>}.
+
+\paragraph{Example.}
+\begin{center}
+\begin{minipage}{0.42\textwidth}
+\begin{lstlisting}[style=sc]
+statechart TrafficLight
+region
+  state red
+  state green
+  pseudo init initial
+  -> red
+\end{lstlisting}
+\end{minipage}
+$\;\Longleftrightarrow\;$
+\begin{minipage}{0.48\textwidth}
+\begin{lstlisting}[style=java]
+public class TrafficLight {
+  private TrafficLightState state
+      = red;
+}
+enum TrafficLightState { green, red }
+\end{lstlisting}
+\end{minipage}
+\end{center}
+
+% ---------------------------------------------------------------
+\subsection{\ruleref{Event}: Event $\leftrightarrow$ Dispatch Method}
+\label{sec:event}
+
+\paragraph{Condition.} At least one transition of the machine (at any depth)
+has trigger $e$.
+
+\paragraph{Forward.} Each distinct trigger $e$ becomes one public dispatch
+method \jain{on<E>} (capitalised $e$) with an empty parameter list. Its body
+is a \jain{switch} over the \jain{state} field with one case per top-level
+state. The case of a composite state $C$ contains a nested \jain{switch} over
+the field \jain{<c>} with one case per sub-state (the hierarchy flattening of
+the pattern). Cases of states without any $e$-transition contain only
+\jain{break;}.
+
+\paragraph{Backward.} A method \jain{on<E>} of the main class yields the
+event $e$ (decapitalised); its (nested) switch statements yield the
+transitions with trigger $e$ via rule \ruleref{Transition}.
+
+\paragraph{Example.} Event \scin{switch} dispatched over \scin{red} and
+\scin{green} (transition \scin{red -> green}):
+\begin{center}
+\begin{minipage}{0.42\textwidth}
+\begin{lstlisting}[style=sc]
+statechart TrafficLight
+region
+  state red
+  state green
+  pseudo init initial
+  -> red
+  -> green on switch
+\end{lstlisting}
+\end{minipage}
+$\;\Longleftrightarrow\;$
+\begin{minipage}{0.48\textwidth}
+\begin{lstlisting}[style=java]
+public class TrafficLight {
+  private TrafficLightState state
+      = red;
+
+  public void onSwitch() {
+    switch (state) {
+    case green: break;
+    case red:
+      state = green;
+      break;
+    }
+  }
+}
+\end{lstlisting}
+\end{minipage}
+\end{center}
+
+% ---------------------------------------------------------------
+\subsection{\ruleref{Transition}: Transition $\leftrightarrow$ Case Body}
+\label{sec:transition}
+
+\paragraph{Condition.} The transition's source is a state (not a pseudostate)
+and its trigger is $e$.
+
+\paragraph{Forward.} The transition becomes a statement sequence in the
+\jain{case <S>} block of the dispatch method \jain{on<E>}, where $S$ is the
+source state (in the nested switch if $S$ is a sub-state):
+\begin{lstlisting}[style=java]
+exit<S>();            // only if S has a non-empty exit action (rule <EntryExit>)
+<action>;             // only if the transition has a non-empty action (rule <Action>)
+enter<T>();           // only if T has a non-empty entry action (rule <EntryExit>)
+<variable> = <T>;     // the state variable of the region containing T
+\end{lstlisting}
+If the transition has a non-empty guard, the whole sequence is wrapped in
+\jain{if (<guard>) \{ ... \}} (rule \ruleref{Guard}). Multiple transitions
+with the same source and trigger become consecutive sequences in the same
+case block, ordered by target name, then guard, then action (deterministic
+output).
+
+\paragraph{Backward.} Within a case block, each \jain{if} statement yields
+one guarded transition (source = the case's state, target = the assigned
+constant, guard from the condition, action from the non-hook expression
+statement); each unguarded statement sequence yields one unguarded
+transition. Hook calls (\jain{exit<S>()}, \jain{enter<T>()}) are consumed by
+rules \ruleref{EntryExit} and do not appear in the model.
+
+\paragraph{Example.} Guarded transition with action and entry action:
+\begin{center}
+\begin{minipage}{0.42\textwidth}
+\begin{lstlisting}[style=sc]
+statechart TrafficLight
+region
+  state red
+    exit / logOff()
+  state green
+    entry / logOn()
+  pseudo init initial
+  -> red
+  -> green on switch
+       [ready] / beep()
+\end{lstlisting}
+\end{minipage}
+$\;\Longleftrightarrow\;$
+\begin{minipage}{0.48\textwidth}
+\begin{lstlisting}[style=java]
+public class TrafficLight {
+  private TrafficLightState state
+      = red;
+
+  public void onSwitch() {
+    switch (state) {
+    case green: break;
+    case red:
+      if (ready) {
+        exitRed();
+        beep();
+        enterGreen();
+        state = green;
+      }
+      break;
+    }
+  }
+  private void exitRed() { logOff(); }
+  private void enterGreen() { logOn(); }
+}
+\end{lstlisting}
+\end{minipage}
+\end{center}
+
+% ---------------------------------------------------------------
+\subsection{\ruleref{Guard}: Guard String $\leftrightarrow$ \jain{if} Condition}
+\label{sec:guard}
+
+\paragraph{Condition.} The transition has a non-empty guard string.
+
+\paragraph{Forward.} The guard string is parsed (rule \ruleref{Opaque}) into
+a Java expression and becomes the condition of the \jain{if} statement
+wrapping the transition body. An empty guard produces no \jain{if} at all.
+
+\paragraph{Backward.} The \jain{if} condition is rendered back to the
+canonical string form and becomes the transition's guard.
+
+\paragraph{Example.} \scin{[ready \&\& powerOn]} $\leftrightarrow$
+\jain{if (ready \&\& powerOn) \{ ... \}}.
+
+% ---------------------------------------------------------------
+\subsection{\ruleref{Action}: Action String $\leftrightarrow$ Expression Statement}
+\label{sec:action}
+
+\paragraph{Condition.} The transition has a non-empty action string.
+
+\paragraph{Forward.} The action string is parsed (rule \ruleref{Opaque})
+into a Java expression and emitted as one expression statement between the
+exit hook and the entry hook of the transition body.
+
+\paragraph{Backward.} The expression statement that is not a hook call is
+rendered back to the canonical string form and becomes the transition's
+action.
+
+\paragraph{Example.} \scin{/ log(42)} $\leftrightarrow$ \jain{log(42);}.
+
+% ---------------------------------------------------------------
+\subsection{\ruleref{EntryExit}: Entry/Exit Actions $\leftrightarrow$ Hook Methods}
+\label{sec:entryexit}
+
+\paragraph{Condition.} A state has a non-empty entry (resp.\ exit) action
+string.
+
+\paragraph{Forward.} The state $S$ gets a private hook method
+\jain{enter<S>} (resp.\ \jain{exit<S>}) whose body is the parsed action as a
+single expression statement. Hook calls are inserted into transition bodies
+by rule \ruleref{Transition} (\jain{exit<S>()} first, \jain{enter<T>()}
+before the state assignment).
+
+\paragraph{Backward.} Hook methods are recognised by name
+(\jain{enter<S>}/\jain{exit<S>}) and their single expression statement is
+rendered back to the string form; it becomes the entry (resp.\ exit) action
+of the state $S$. Hook \emph{calls} inside transition bodies are not model
+constructs.
+
+\paragraph{Example.} See rule \ruleref{Transition}:
+\scin{exit / logOff()} $\leftrightarrow$ \jain{private void exitRed() \{ logOff(); \}}.
+
+% ---------------------------------------------------------------
+\subsection{\ruleref{Opaque}: Opaque Strings $\leftrightarrow$ Java Expressions}
+\label{sec:opaque}
+
+\paragraph{Condition.} The guard/action/entry/exit string is parseable in
+the deterministic expression subset: identifiers and qualified names
+(\jain{x}, \jain{this.count}), literals (\jain{true}, \jain{42},
+\jain{"text"}, \jain{null}), method calls (\jain{log(x)},
+\jain{System.out.println("...")}), unary \jain{!}/\jain{-}, the binary
+operators \jain{== != < > <= >= \&\& || + - * / \%}, assignments (actions only),
+and parentheses.
+
+\paragraph{Forward.} \texttt{ExprParser.parse} turns the string into a Java
+AST expression.
+
+\paragraph{Backward.} \texttt{ExprParser.render} turns the Java AST
+expression back into the canonical string form. Parse and render are
+round-trip stable: $\mathit{render}(\mathit{parse}(s)) = s$ for the
+canonical form of $s$. Strings outside the subset are preserved verbatim on
+the model side but have no code counterpart (out of the core relation).
+
+\paragraph{Example.}
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\textbf{Model string} & \textbf{Java expression}\\
+\midrule
+\jain{ready \&\& powerOn} & \jain{ready \&\& powerOn}\\
+\jain{count < 3} & \jain{count < 3}\\
+\jain{log(42)} & \jain{log(42)}\\
+\jain{System.out.println("go")} & \jain{System.out.println("go")}\\
+\jain{state = green} & \jain{state = green}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Constructs Outside the Core Relation}
+\label{sec:out}
+
+The following statechart constructs have \emph{no} counterpart in the fixed
+enum + switch pattern and are ignored by the forward direction (and never
+produced by the backward direction):
+
+\begin{itemize}[nosep]
+  \item \textbf{Final states} are generated as ordinary enum constants (they
+        could be recognised by a \jain{Final*} naming convention on the
+        backward side, but the core benchmark leaves them uninterpreted).
+  \item \textbf{Non-initial pseudostates} (choice, junction): control-flow
+        constructs whose code generation would require restructuring the
+        dispatch method.
+  \item \textbf{Multiple regions per composite state} (orthogonal regions):
+        would require one field and switch per region; the core benchmark
+        allows a single sub-region per composite.
+  \item \textbf{Transition priorities} and other run-to-completion
+        semantics: deliberately kept out of the consistency relation (see the
+        benchmark README).
+\end{itemize}
+
+Conversely, arbitrary Java code (logging, helpers, threading, additional
+members) may exist in the target; the backward direction only interprets the
+constructs of the pattern and leaves everything else uninterpreted. This is
+the \emph{least-change} dimension of the benchmark: user code must survive
+forward propagation after a model change.
+
+\section{Conflict Resolution for Simultaneous Edits}
+\label{sec:conflicts}
+
+When both models are edited simultaneously, the reference implementation
+resolves sequentially, controlled by the decision
+\jain{PREFER\_SOURCE\_ON\_CONFLICT}:
+
+\begin{enumerate}[nosep]
+  \item Re-transform from the preferred side, discarding the other side's
+        live mutation.
+  \item Replay the other side's recorded edit steps \emph{semantically} on
+        the fresh model: renames are matched by old name, deletions by name,
+        state creations by re-creating a same-named state in the top region.
+  \item Re-transform so the preferred side dominates.
+\end{enumerate}
+
+Non-conflicting changes from both sides survive; genuine conflicts (e.g.\
+rename/rename on the same state) resolve in favour of the preferred side.
+Both outcomes are legitimate resolutions, so the conflict tests accept
+either.
+
+\section{Worked Complete Example}
+\label{sec:complete}
+
+The complete machine of rules \ruleref{Composite} and \ruleref{Transition}
+combined --- a two-level machine with a guarded, acting transition at the top
+level and an unguarded transition inside the composite:
+
+\begin{center}
+\begin{minipage}{0.44\textwidth}
+\begin{lstlisting}[style=sc]
+statechart Machine
+region
+  state off
+  composite Operational
+    region
+      state idle
+      state running
+      pseudo init initial
+      -> idle
+      -> running on start
+  pseudo init initial
+  -> off
+  -> Operational on power
+       [battery > 10] / boot()
+\end{lstlisting}
+\end{minipage}
+$\;\Longleftrightarrow\;$
+\begin{minipage}{0.52\textwidth}
+\begin{lstlisting}[style=java]
+public class Machine {
+  private MachineState state = off;
+  private OperationalState operational
+      = idle;
+
+  public void onPower() {
+    switch (state) {
+    case Operational: break;
+    case off:
+      if (battery > 10) {
+        boot();
+        state = Operational;
+      }
+      break;
+    }
+  }
+
+  public void onStart() {
+    switch (state) {
+    case Operational:
+      switch (operational) {
+      case idle:
+        operational = running;
+        break;
+      case running: break;
+      }
+      break;
+    case off: break;
+    }
+  }
+}
+enum MachineState { Operational, off }
+enum OperationalState { idle, running }
+\end{lstlisting}
+\end{minipage}
+\end{center}
+
+Note how the hierarchy flattening works both ways: the transition
+\scin{idle -> running on start} lives inside the nested
+\jain{switch (operational)} of the \jain{case Operational} block, and the
+backward direction reconstructs the composite state from the existence of
+the \jain{OperationalState} enum plus the nesting.
+
+\end{document}

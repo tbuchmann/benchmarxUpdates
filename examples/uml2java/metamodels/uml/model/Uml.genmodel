@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<genmodel:GenModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore"
+    xmlns:genmodel="http://www.eclipse.org/emf/2002/GenModel" modelDirectory="/Uml/src" modelPluginID="Uml" modelName="Uml" rootExtendsClass="org.eclipse.emf.ecore.impl.MinimalEObjectImpl$Container"
+    importerID="org.eclipse.emf.importer.ecore" complianceLevel="25.0" copyrightFields="false"
+    operationReflection="true" importOrganizing="true">
+  <foreignModel>Uml.ecore</foreignModel>
+  <genPackages prefix="Uml" disposableProviderFactory="true" ecorePackage="Uml.ecore#/">
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="Uml.ecore#//VisibilityKind">
+      <genEnumLiterals ecoreEnumLiteral="Uml.ecore#//VisibilityKind/public"/>
+      <genEnumLiterals ecoreEnumLiteral="Uml.ecore#//VisibilityKind/private"/>
+      <genEnumLiterals ecoreEnumLiteral="Uml.ecore#//VisibilityKind/protected"/>
+      <genEnumLiterals ecoreEnumLiteral="Uml.ecore#//VisibilityKind/package"/>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="Uml.ecore#//AggregationKind">
+      <genEnumLiterals ecoreEnumLiteral="Uml.ecore#//AggregationKind/none"/>
+      <genEnumLiterals ecoreEnumLiteral="Uml.ecore#//AggregationKind/shared"/>
+      <genEnumLiterals ecoreEnumLiteral="Uml.ecore#//AggregationKind/composite"/>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="Uml.ecore#//ParameterDirectionKind">
+      <genEnumLiterals ecoreEnumLiteral="Uml.ecore#//ParameterDirectionKind/in"/>
+      <genEnumLiterals ecoreEnumLiteral="Uml.ecore#//ParameterDirectionKind/inout"/>
+      <genEnumLiterals ecoreEnumLiteral="Uml.ecore#//ParameterDirectionKind/out"/>
+      <genEnumLiterals ecoreEnumLiteral="Uml.ecore#//ParameterDirectionKind/return"/>
+    </genEnums>
+    <genClasses image="false" ecoreClass="Uml.ecore#//Element">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Uml.ecore#//Element/ownedComments"/>
+    </genClasses>
+    <genClasses ecoreClass="Uml.ecore#//Comment">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Uml.ecore#//Comment/body"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Uml.ecore#//Comment/annotatedElements"/>
+    </genClasses>
+    <genClasses image="false" ecoreClass="Uml.ecore#//NamedElement">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Uml.ecore#//NamedElement/name"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Uml.ecore#//NamedElement/visibility"/>
+    </genClasses>
+    <genClasses image="false" ecoreClass="Uml.ecore#//Package">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Uml.ecore#//Package/nestedPackages"/>
+      <genFeatures property="None" notify="false" createChild="false" ecoreFeature="ecore:EReference Uml.ecore#//Package/nestingPackage"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Uml.ecore#//Package/packagedElements"/>
+    </genClasses>
+    <genClasses ecoreClass="Uml.ecore#//Model"/>
+    <genClasses image="false" ecoreClass="Uml.ecore#//PackageableElement"/>
+    <genClasses image="false" ecoreClass="Uml.ecore#//Type"/>
+    <genClasses image="false" ecoreClass="Uml.ecore#//Classifier">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Uml.ecore#//Classifier/generalizations"/>
+    </genClasses>
+    <genClasses ecoreClass="Uml.ecore#//Class">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Uml.ecore#//Class/isAbstract"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Uml.ecore#//Class/isFinalSpecialization"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Uml.ecore#//Class/ownedAttributes"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Uml.ecore#//Class/ownedOperations"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Uml.ecore#//Class/nestedClassifiers"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Uml.ecore#//Class/ownedReceptions"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Uml.ecore#//Class/ownedAssociations"/>
+    </genClasses>
+    <genClasses image="false" ecoreClass="Uml.ecore#//BehavioredClassifier">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Uml.ecore#//BehavioredClassifier/interfaceRealizations"/>
+    </genClasses>
+    <genClasses ecoreClass="Uml.ecore#//Interface">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Uml.ecore#//Interface/ownedAttributes"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Uml.ecore#//Interface/ownedOperations"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Uml.ecore#//Interface/nestedClassifiers"/>
+    </genClasses>
+    <genClasses ecoreClass="Uml.ecore#//Signal">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Uml.ecore#//Signal/ownedAttributes"/>
+    </genClasses>
+    <genClasses ecoreClass="Uml.ecore#//DataType">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Uml.ecore#//DataType/ownedAttributes"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Uml.ecore#//DataType/ownedOperations"/>
+    </genClasses>
+    <genClasses ecoreClass="Uml.ecore#//PrimitiveType"/>
+    <genClasses ecoreClass="Uml.ecore#//Enumeration">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Uml.ecore#//Enumeration/ownedLiterals"/>
+    </genClasses>
+    <genClasses ecoreClass="Uml.ecore#//EnumerationLiteral">
+      <genFeatures property="None" notify="false" createChild="false" ecoreFeature="ecore:EReference Uml.ecore#//EnumerationLiteral/enumeration"/>
+    </genClasses>
+    <genClasses image="false" ecoreClass="Uml.ecore#//Feature">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Uml.ecore#//Feature/isStatic"/>
+    </genClasses>
+    <genClasses ecoreClass="Uml.ecore#//Property">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Uml.ecore#//Property/isReadOnly"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Uml.ecore#//Property/isDerived"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Uml.ecore#//Property/aggregation"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Uml.ecore#//Property/lower"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Uml.ecore#//Property/upper"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Uml.ecore#//Property/type"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Uml.ecore#//Property/defaultValue"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Uml.ecore#//Property/association"/>
+      <genFeatures property="None" notify="false" createChild="false" ecoreFeature="ecore:EReference Uml.ecore#//Property/class"/>
+      <genFeatures property="None" notify="false" createChild="false" ecoreFeature="ecore:EReference Uml.ecore#//Property/interface"/>
+      <genFeatures property="None" notify="false" createChild="false" ecoreFeature="ecore:EReference Uml.ecore#//Property/dataType"/>
+      <genFeatures property="None" notify="false" createChild="false" ecoreFeature="ecore:EReference Uml.ecore#//Property/signal"/>
+    </genClasses>
+    <genClasses ecoreClass="Uml.ecore#//Operation">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Uml.ecore#//Operation/isAbstract"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Uml.ecore#//Operation/isFinal"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Uml.ecore#//Operation/ownedParameters"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Uml.ecore#//Operation/raisedExceptions"/>
+      <genFeatures property="None" notify="false" createChild="false" ecoreFeature="ecore:EReference Uml.ecore#//Operation/class"/>
+      <genFeatures property="None" notify="false" createChild="false" ecoreFeature="ecore:EReference Uml.ecore#//Operation/interface"/>
+      <genFeatures property="None" notify="false" createChild="false" ecoreFeature="ecore:EReference Uml.ecore#//Operation/dataType"/>
+    </genClasses>
+    <genClasses ecoreClass="Uml.ecore#//Reception">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Uml.ecore#//Reception/signal"/>
+    </genClasses>
+    <genClasses ecoreClass="Uml.ecore#//Parameter">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Uml.ecore#//Parameter/direction"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Uml.ecore#//Parameter/lower"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Uml.ecore#//Parameter/upper"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Uml.ecore#//Parameter/type"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Uml.ecore#//Parameter/defaultValue"/>
+      <genFeatures property="None" notify="false" createChild="false" ecoreFeature="ecore:EReference Uml.ecore#//Parameter/operation"/>
+    </genClasses>
+    <genClasses image="false" ecoreClass="Uml.ecore#//Relationship"/>
+    <genClasses image="false" ecoreClass="Uml.ecore#//DirectedRelationship"/>
+    <genClasses ecoreClass="Uml.ecore#//Generalization">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Uml.ecore#//Generalization/general"/>
+      <genFeatures property="None" notify="false" createChild="false" ecoreFeature="ecore:EReference Uml.ecore#//Generalization/specific"/>
+    </genClasses>
+    <genClasses ecoreClass="Uml.ecore#//InterfaceRealization">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Uml.ecore#//InterfaceRealization/contract"/>
+      <genFeatures property="None" notify="false" createChild="false" ecoreFeature="ecore:EReference Uml.ecore#//InterfaceRealization/implementingClassifier"/>
+    </genClasses>
+    <genClasses ecoreClass="Uml.ecore#//Dependency">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Uml.ecore#//Dependency/client"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Uml.ecore#//Dependency/supplier"/>
+    </genClasses>
+    <genClasses ecoreClass="Uml.ecore#//Usage"/>
+    <genClasses ecoreClass="Uml.ecore#//Association">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Uml.ecore#//Association/memberEnds"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Uml.ecore#//Association/navigableOwnedEnds"/>
+      <genFeatures property="None" notify="false" createChild="false" ecoreFeature="ecore:EReference Uml.ecore#//Association/owningClass"/>
+    </genClasses>
+    <genClasses ecoreClass="Uml.ecore#//Component"/>
+  </genPackages>
+</genmodel:GenModel>

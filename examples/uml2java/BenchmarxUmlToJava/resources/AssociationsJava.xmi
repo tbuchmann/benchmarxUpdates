@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="ASCII"?>
+<java:CompilationUnit xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:java="platform:/plugin/Java/model/Java.ecore">
+  <packageDecl name="model"/>
+  <typeDeclarations xsi:type="java:ClassDeclaration" name="A" visibility="public">
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private">
+      <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <fragments name="name"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getName">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="name"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="setName">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="name">
+        <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private">
+      <annotations>
+        <type name="Nullable"/>
+      </annotations>
+      <type xsi:type="java:ClassOrInterfaceType" name="B"/>
+      <fragments name="b"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getB">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="B"/>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="b"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="setB">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="b">
+        <type xsi:type="java:ClassOrInterfaceType" name="B"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+  </typeDeclarations>
+  <typeDeclarations xsi:type="java:ClassDeclaration" name="B" visibility="public">
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private">
+      <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <fragments name="name"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getName">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="name"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="setName">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="name">
+        <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private">
+      <annotations>
+        <type name="Nullable"/>
+      </annotations>
+      <type xsi:type="java:ClassOrInterfaceType" name="A"/>
+      <fragments name="a"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getA">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="A"/>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="a"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="setA">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="a">
+        <type xsi:type="java:ClassOrInterfaceType" name="A"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+  </typeDeclarations>
+  <typeDeclarations xsi:type="java:ClassDeclaration" name="C" visibility="public">
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private">
+      <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <fragments name="name"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getName">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="name"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="setName">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="name">
+        <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private">
+      <type xsi:type="java:ClassOrInterfaceType" name="List">
+        <typeArguments>
+          <bound xsi:type="java:ClassOrInterfaceType" name="D"/>
+        </typeArguments>
+      </type>
+      <fragments name="ds"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getDs">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="List">
+        <typeArguments>
+          <bound xsi:type="java:ClassOrInterfaceType" name="D"/>
+        </typeArguments>
+      </returnType>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="ds"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="addDs">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="d">
+        <type xsi:type="java:ClassOrInterfaceType" name="D"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="removeDs">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="d">
+        <type xsi:type="java:ClassOrInterfaceType" name="D"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+  </typeDeclarations>
+  <typeDeclarations xsi:type="java:ClassDeclaration" name="D" visibility="public">
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private">
+      <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <fragments name="name"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getName">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="name"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="setName">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="name">
+        <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private">
+      <annotations>
+        <type name="Nullable"/>
+      </annotations>
+      <type xsi:type="java:ClassOrInterfaceType" name="C"/>
+      <fragments name="c"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getC">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="C"/>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="c"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="setC">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="c">
+        <type xsi:type="java:ClassOrInterfaceType" name="C"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+  </typeDeclarations>
+  <typeDeclarations xsi:type="java:ClassDeclaration" name="E" visibility="public">
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private">
+      <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <fragments name="name"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getName">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="name"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="setName">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="name">
+        <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private">
+      <type xsi:type="java:ClassOrInterfaceType" name="List">
+        <typeArguments>
+          <bound xsi:type="java:ClassOrInterfaceType" name="F"/>
+        </typeArguments>
+      </type>
+      <fragments name="fs"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getFs">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="List">
+        <typeArguments>
+          <bound xsi:type="java:ClassOrInterfaceType" name="F"/>
+        </typeArguments>
+      </returnType>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="fs"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="addFs">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="f">
+        <type xsi:type="java:ClassOrInterfaceType" name="F"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="removeFs">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="f">
+        <type xsi:type="java:ClassOrInterfaceType" name="F"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+  </typeDeclarations>
+  <typeDeclarations xsi:type="java:ClassDeclaration" name="F" visibility="public">
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private">
+      <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <fragments name="name"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getName">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="name"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="setName">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="name">
+        <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private">
+      <type xsi:type="java:ClassOrInterfaceType" name="List">
+        <typeArguments>
+          <bound xsi:type="java:ClassOrInterfaceType" name="E"/>
+        </typeArguments>
+      </type>
+      <fragments name="es"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getEs">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="List">
+        <typeArguments>
+          <bound xsi:type="java:ClassOrInterfaceType" name="E"/>
+        </typeArguments>
+      </returnType>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="es"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="addEs">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="e">
+        <type xsi:type="java:ClassOrInterfaceType" name="E"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="removeEs">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="e">
+        <type xsi:type="java:ClassOrInterfaceType" name="E"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+  </typeDeclarations>
+  <typeDeclarations xsi:type="java:ClassDeclaration" name="G" visibility="public">
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private">
+      <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <fragments name="name"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getName">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="name"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="setName">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="name">
+        <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private">
+      <type xsi:type="java:ClassOrInterfaceType" name="List">
+        <typeArguments>
+          <bound xsi:type="java:ClassOrInterfaceType" name="H"/>
+        </typeArguments>
+      </type>
+      <fragments name="parts"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getParts">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="List">
+        <typeArguments>
+          <bound xsi:type="java:ClassOrInterfaceType" name="H"/>
+        </typeArguments>
+      </returnType>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="parts"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="addParts">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="part">
+        <type xsi:type="java:ClassOrInterfaceType" name="H"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="removeParts">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="part">
+        <type xsi:type="java:ClassOrInterfaceType" name="H"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+  </typeDeclarations>
+  <typeDeclarations xsi:type="java:ClassDeclaration" name="H" visibility="public">
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private">
+      <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <fragments name="name"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getName">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="name"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="setName">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="name">
+        <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:FieldDeclaration" visibility="private">
+      <annotations>
+        <type name="Nullable"/>
+      </annotations>
+      <type xsi:type="java:ClassOrInterfaceType" name="G"/>
+      <fragments name="whole"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="getWhole">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="G"/>
+      <body>
+        <statements xsi:type="java:ReturnStatement">
+          <expression xsi:type="java:NameExpression" identifier="whole"/>
+        </statements>
+      </body>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="setWhole">
+      <returnType xsi:type="java:VoidType"/>
+      <parameters name="whole">
+        <type xsi:type="java:ClassOrInterfaceType" name="G"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+  </typeDeclarations>
+</java:CompilationUnit>

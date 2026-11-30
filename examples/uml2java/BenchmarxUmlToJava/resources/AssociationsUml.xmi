@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="ASCII"?>
+<uml:Model xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:uml="platform:/plugin/Uml/model/Uml.ecore" name="UmlModel">
+  <nestedPackages name="model">
+    <packagedElements xsi:type="uml:Class" name="A">
+      <ownedAttributes name="name" type="//@nestedPackages.1/@packagedElements.0"/>
+      <ownedAttributes name="b" lower="0" type="//@nestedPackages.0/@packagedElements.1" association="//@nestedPackages.0/@packagedElements.0/@ownedAssociations.0"/>
+      <ownedAssociations memberEnds="//@nestedPackages.0/@packagedElements.0/@ownedAttributes.1 //@nestedPackages.0/@packagedElements.1/@ownedAttributes.1"/>
+    </packagedElements>
+    <packagedElements xsi:type="uml:Class" name="B">
+      <ownedAttributes name="name" type="//@nestedPackages.1/@packagedElements.0"/>
+      <ownedAttributes name="a" lower="0" type="//@nestedPackages.0/@packagedElements.0" association="//@nestedPackages.0/@packagedElements.0/@ownedAssociations.0"/>
+    </packagedElements>
+    <packagedElements xsi:type="uml:Class" name="C">
+      <ownedAttributes name="name" type="//@nestedPackages.1/@packagedElements.0"/>
+      <ownedAttributes name="ds" lower="0" upper="-1" type="//@nestedPackages.0/@packagedElements.3" association="//@nestedPackages.0/@packagedElements.2/@ownedAssociations.0"/>
+      <ownedAssociations memberEnds="//@nestedPackages.0/@packagedElements.2/@ownedAttributes.1 //@nestedPackages.0/@packagedElements.3/@ownedAttributes.1"/>
+    </packagedElements>
+    <packagedElements xsi:type="uml:Class" name="D">
+      <ownedAttributes name="name" type="//@nestedPackages.1/@packagedElements.0"/>
+      <ownedAttributes name="c" lower="0" type="//@nestedPackages.0/@packagedElements.2" association="//@nestedPackages.0/@packagedElements.2/@ownedAssociations.0"/>
+    </packagedElements>
+    <packagedElements xsi:type="uml:Class" name="E">
+      <ownedAttributes name="name" type="//@nestedPackages.1/@packagedElements.0"/>
+      <ownedAttributes name="fs" lower="0" upper="-1" type="//@nestedPackages.0/@packagedElements.5" association="//@nestedPackages.0/@packagedElements.4/@ownedAssociations.0"/>
+      <ownedAssociations memberEnds="//@nestedPackages.0/@packagedElements.4/@ownedAttributes.1 //@nestedPackages.0/@packagedElements.5/@ownedAttributes.1"/>
+    </packagedElements>
+    <packagedElements xsi:type="uml:Class" name="F">
+      <ownedAttributes name="name" type="//@nestedPackages.1/@packagedElements.0"/>
+      <ownedAttributes name="es" lower="0" upper="-1" type="//@nestedPackages.0/@packagedElements.4" association="//@nestedPackages.0/@packagedElements.4/@ownedAssociations.0"/>
+    </packagedElements>
+    <packagedElements xsi:type="uml:Class" name="G">
+      <ownedAttributes name="name" type="//@nestedPackages.1/@packagedElements.0"/>
+      <ownedAttributes name="parts" aggregation="composite" lower="0" upper="-1" type="//@nestedPackages.0/@packagedElements.7" association="//@nestedPackages.0/@packagedElements.6/@ownedAssociations.0"/>
+      <ownedAssociations memberEnds="//@nestedPackages.0/@packagedElements.6/@ownedAttributes.1 //@nestedPackages.0/@packagedElements.7/@ownedAttributes.1"/>
+    </packagedElements>
+    <packagedElements xsi:type="uml:Class" name="H">
+      <ownedAttributes name="name" type="//@nestedPackages.1/@packagedElements.0"/>
+      <ownedAttributes name="whole" lower="0" type="//@nestedPackages.0/@packagedElements.6" association="//@nestedPackages.0/@packagedElements.6/@ownedAssociations.0"/>
+    </packagedElements>
+  </nestedPackages>
+  <nestedPackages name="PrimitiveTypes">
+    <packagedElements xsi:type="uml:PrimitiveType" name="String"/>
+  </nestedPackages>
+</uml:Model>

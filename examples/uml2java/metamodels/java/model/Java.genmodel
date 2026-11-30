@@ -1,0 +1,406 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<genmodel:GenModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore"
+    xmlns:genmodel="http://www.eclipse.org/emf/2002/GenModel" modelDirectory="/Java/src" modelPluginID="Java" modelName="Java"
+    rootExtendsClass="org.eclipse.emf.ecore.impl.MinimalEObjectImpl$Container" importerID="org.eclipse.emf.importer.ecore"
+    complianceLevel="25.0" copyrightFields="false" operationReflection="true" importOrganizing="true">
+  <foreignModel>Java.ecore</foreignModel>
+  <genPackages prefix="Java" disposableProviderFactory="true" ecorePackage="Java.ecore#/">
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="Java.ecore#//Visibility">
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//Visibility/public"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//Visibility/protected"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//Visibility/private"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//Visibility/package"/>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="Java.ecore#//PrimitiveKind">
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//PrimitiveKind/boolean"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//PrimitiveKind/byte"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//PrimitiveKind/short"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//PrimitiveKind/int"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//PrimitiveKind/long"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//PrimitiveKind/char"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//PrimitiveKind/float"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//PrimitiveKind/double"/>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="Java.ecore#//WildcardKind">
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//WildcardKind/none"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//WildcardKind/extends"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//WildcardKind/super"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//WildcardKind/unbounded"/>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="Java.ecore#//AssignmentOperator">
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//AssignmentOperator/assign"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//AssignmentOperator/plusAssign"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//AssignmentOperator/minusAssign"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//AssignmentOperator/timesAssign"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//AssignmentOperator/divideAssign"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//AssignmentOperator/remainderAssign"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//AssignmentOperator/andAssign"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//AssignmentOperator/orAssign"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//AssignmentOperator/xorAssign"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//AssignmentOperator/leftShiftAssign"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//AssignmentOperator/rightShiftAssign"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//AssignmentOperator/unsignedRightShiftAssign"/>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="Java.ecore#//InfixOperator">
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//InfixOperator/or"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//InfixOperator/and"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//InfixOperator/bitOr"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//InfixOperator/bitXor"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//InfixOperator/bitAnd"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//InfixOperator/equals"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//InfixOperator/notEquals"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//InfixOperator/less"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//InfixOperator/greater"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//InfixOperator/lessEquals"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//InfixOperator/greaterEquals"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//InfixOperator/leftShift"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//InfixOperator/rightShift"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//InfixOperator/unsignedRightShift"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//InfixOperator/plus"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//InfixOperator/minus"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//InfixOperator/times"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//InfixOperator/divide"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//InfixOperator/remainder"/>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="Java.ecore#//PrefixOperator">
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//PrefixOperator/not"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//PrefixOperator/complement"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//PrefixOperator/minus"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//PrefixOperator/plus"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//PrefixOperator/increment"/>
+      <genEnumLiterals ecoreEnumLiteral="Java.ecore#//PrefixOperator/decrement"/>
+    </genEnums>
+    <genClasses ecoreClass="Java.ecore#//CompilationUnit">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//CompilationUnit/packageDecl"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//CompilationUnit/imports"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//CompilationUnit/typeDeclarations"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//PackageDeclaration">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//PackageDeclaration/name"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//ImportDeclaration">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//ImportDeclaration/importedName"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//ImportDeclaration/isStatic"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//ImportDeclaration/isOnDemand"/>
+    </genClasses>
+    <genClasses image="false" ecoreClass="Java.ecore#//AnnotatedElement">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//AnnotatedElement/annotations"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//Annotation">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//Annotation/type"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//Annotation/values"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//AnnotationValuePair">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//AnnotationValuePair/name"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//AnnotationValuePair/value"/>
+    </genClasses>
+    <genClasses image="false" ecoreClass="Java.ecore#//TypeDeclaration">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//TypeDeclaration/name"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//TypeDeclaration/visibility"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//TypeDeclaration/isFinal"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//TypeDeclaration/isStatic"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//TypeDeclaration/isStrictFp"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//TypeDeclaration/typeParameters"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//TypeDeclaration/bodyDeclarations"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//ClassDeclaration">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//ClassDeclaration/isAbstract"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//ClassDeclaration/isSealed"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//ClassDeclaration/superclass"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//ClassDeclaration/permits"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//InterfaceDeclaration">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//InterfaceDeclaration/isAnnotation"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//InterfaceDeclaration/extendedInterfaces"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//EnumDeclaration">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//EnumDeclaration/constants"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//EnumDeclaration/implementsInterfaces"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//EnumConstantDeclaration">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//EnumConstantDeclaration/name"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//EnumConstantDeclaration/arguments"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//EnumConstantDeclaration/anonymousClassDeclaration"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//RecordDeclaration">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//RecordDeclaration/recordComponents"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//RecordDeclaration/implementsInterfaces"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//RecordComponent">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//RecordComponent/name"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//RecordComponent/type"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//TypeParameter">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//TypeParameter/name"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//TypeParameter/bounds"/>
+    </genClasses>
+    <genClasses image="false" ecoreClass="Java.ecore#//BodyDeclaration">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//BodyDeclaration/visibility"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//FieldDeclaration">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//FieldDeclaration/isStatic"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//FieldDeclaration/isFinal"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//FieldDeclaration/isTransient"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//FieldDeclaration/isVolatile"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//FieldDeclaration/type"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//FieldDeclaration/fragments"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//MethodDeclaration">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//MethodDeclaration/name"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//MethodDeclaration/isAbstract"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//MethodDeclaration/isStatic"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//MethodDeclaration/isFinal"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//MethodDeclaration/isNative"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//MethodDeclaration/isSynchronized"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//MethodDeclaration/isDefault"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//MethodDeclaration/isStrictFp"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//MethodDeclaration/typeParameters"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//MethodDeclaration/returnType"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//MethodDeclaration/parameters"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//MethodDeclaration/thrownExceptions"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//MethodDeclaration/body"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//ConstructorDeclaration">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//ConstructorDeclaration/name"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ConstructorDeclaration/typeParameters"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ConstructorDeclaration/parameters"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//ConstructorDeclaration/thrownExceptions"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ConstructorDeclaration/body"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//InitializerBlock">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//InitializerBlock/isStatic"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//InitializerBlock/body"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//SingleVariableDeclaration">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//SingleVariableDeclaration/name"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//SingleVariableDeclaration/isFinal"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//SingleVariableDeclaration/isVarArgs"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//SingleVariableDeclaration/type"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//SingleVariableDeclaration/initializer"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//VariableDeclarationFragment">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//VariableDeclarationFragment/name"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//VariableDeclarationFragment/extraArrayDimensions"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//VariableDeclarationFragment/initializer"/>
+    </genClasses>
+    <genClasses image="false" ecoreClass="Java.ecore#//Type"/>
+    <genClasses ecoreClass="Java.ecore#//PrimitiveType">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//PrimitiveType/kind"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//VoidType"/>
+    <genClasses ecoreClass="Java.ecore#//ClassOrInterfaceType">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//ClassOrInterfaceType/name"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//ClassOrInterfaceType/typeArguments"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//TypeArgument">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//TypeArgument/wildcard"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//TypeArgument/bound"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//ArrayType">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//ArrayType/componentType"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//ArrayType/dimensions"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//TypeVariable">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//TypeVariable/name"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//UnionType">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//UnionType/alternatives"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//VarType"/>
+    <genClasses image="false" ecoreClass="Java.ecore#//Statement"/>
+    <genClasses ecoreClass="Java.ecore#//Block">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//Block/statements"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//ExpressionStatement">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ExpressionStatement/expression"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//LocalVariableDeclarationStatement">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//LocalVariableDeclarationStatement/type"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//LocalVariableDeclarationStatement/isFinal"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//LocalVariableDeclarationStatement/fragments"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//IfStatement">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//IfStatement/condition"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//IfStatement/thenStatement"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//IfStatement/elseStatement"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//WhileStatement">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//WhileStatement/condition"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//WhileStatement/body"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//DoStatement">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//DoStatement/body"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//DoStatement/condition"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//ForStatement">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ForStatement/initializers"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ForStatement/condition"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ForStatement/updaters"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ForStatement/body"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//ForEachStatement">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ForEachStatement/parameter"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ForEachStatement/expression"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ForEachStatement/body"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//SwitchStatement">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//SwitchStatement/selector"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//SwitchStatement/cases"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//SwitchCase">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//SwitchCase/isDefault"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//SwitchCase/isFallThrough"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//SwitchCase/labels"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//SwitchCase/body"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//TryStatement">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//TryStatement/resources"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//TryStatement/body"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//TryStatement/catchClauses"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//TryStatement/finallyBlock"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//CatchClause">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//CatchClause/exception"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//CatchClause/body"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//ReturnStatement">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ReturnStatement/expression"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//ThrowStatement">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ThrowStatement/expression"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//BreakStatement">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//BreakStatement/label"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//ContinueStatement">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//ContinueStatement/label"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//YieldStatement">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//YieldStatement/expression"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//SynchronizedStatement">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//SynchronizedStatement/expression"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//SynchronizedStatement/body"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//LocalClassDeclarationStatement">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//LocalClassDeclarationStatement/declaration"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//EmptyStatement"/>
+    <genClasses image="false" ecoreClass="Java.ecore#//Expression"/>
+    <genClasses ecoreClass="Java.ecore#//NameExpression">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//NameExpression/identifier"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//BooleanLiteral">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//BooleanLiteral/value"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//CharacterLiteral">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//CharacterLiteral/value"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//NumberLiteral">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//NumberLiteral/token"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//StringLiteral">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//StringLiteral/value"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//StringLiteral/isTextBlock"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//NullLiteral"/>
+    <genClasses ecoreClass="Java.ecore#//TypeLiteral">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//TypeLiteral/type"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//FieldAccess">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//FieldAccess/target"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//FieldAccess/fieldName"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//MethodCall">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//MethodCall/target"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//MethodCall/methodName"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//MethodCall/typeArguments"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//MethodCall/arguments"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//ClassInstanceCreation">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//ClassInstanceCreation/type"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ClassInstanceCreation/arguments"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ClassInstanceCreation/anonymousClassDeclaration"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//ArrayCreation">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//ArrayCreation/componentType"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//ArrayCreation/dimensions"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ArrayCreation/dimensionExpressions"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ArrayCreation/arrayInitializer"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//ArrayInitializer">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ArrayInitializer/expressions"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//ArrayAccess">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ArrayAccess/array"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ArrayAccess/index"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//Assignment">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//Assignment/leftHandSide"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//Assignment/operator"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//Assignment/rightHandSide"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//BinaryExpression">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//BinaryExpression/leftOperand"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//BinaryExpression/operator"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//BinaryExpression/rightOperand"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//UnaryExpression">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//UnaryExpression/operator"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//UnaryExpression/isPostfix"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//UnaryExpression/operand"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//CastExpression">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//CastExpression/type"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//CastExpression/expression"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//InstanceOfExpression">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//InstanceOfExpression/expression"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//InstanceOfExpression/pattern"/>
+    </genClasses>
+    <genClasses image="false" ecoreClass="Java.ecore#//Pattern"/>
+    <genClasses ecoreClass="Java.ecore#//TypePattern">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//TypePattern/type"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//TypePattern/name"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//RecordPattern">
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//RecordPattern/type"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//RecordPattern/patterns"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//ConditionalExpression">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ConditionalExpression/condition"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ConditionalExpression/thenExpression"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ConditionalExpression/elseExpression"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//LambdaExpression">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//LambdaExpression/parameters"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//LambdaExpression/body"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//LambdaParameter">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//LambdaParameter/name"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference Java.ecore#//LambdaParameter/type"/>
+    </genClasses>
+    <genClasses image="false" ecoreClass="Java.ecore#//LambdaBody"/>
+    <genClasses ecoreClass="Java.ecore#//LambdaExpressionBody">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//LambdaExpressionBody/expression"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//LambdaBlockBody">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//LambdaBlockBody/block"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//MethodReference">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//MethodReference/target"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//MethodReference/methodName"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//MethodReference/isNew"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//SwitchExpression">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//SwitchExpression/selector"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//SwitchExpression/cases"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//ParenthesizedExpression">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Java.ecore#//ParenthesizedExpression/expression"/>
+    </genClasses>
+    <genClasses ecoreClass="Java.ecore#//ThisExpression">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Java.ecore#//ThisExpression/qualifier"/>
+    </genClasses>
+  </genPackages>
+</genmodel:GenModel>

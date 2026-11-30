@@ -1,0 +1,688 @@
+% ============================================================================
+% UML2Java — Specification of the Intended Transformation
+% ============================================================================
+% This document specifies, in detail, which constructs of the UML source
+% metamodel (Uml.ecore) are mapped to which constructs of the Java target
+% metamodel (Java.ecore), under which conditions, and with which naming
+% conventions. One example accompanies each rule.
+%
+% Build:  pdflatex uml2java-transformation-spec.tex
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{amssymb}
+\usepackage[colorlinks=true,linkcolor=blue!60!black]{hyperref}
+\usepackage{enumitem}
+
+\lstdefinelanguage{umltext}{
+  morekeywords={Model, package, class, interface, enum, primitive, association,
+                end, public, private, protected, abstract, static, final},
+  sensitive=true,
+  morecomment=[l]{//},
+}
+\lstdefinelanguage{javatext}{
+  morekeywords={package, class, interface, enum, public, private, protected,
+                static, final, abstract, extends, implements, permits, void,
+                int, boolean, double, return, null, List, String, Integer,
+                Nullable, Min, Max, throws},
+  sensitive=true,
+  morecomment=[l]{//},
+}
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries,
+  columns=flexible,
+  frame=single,
+  framerule=0.3pt,
+  rulecolor=\color{black!40},
+  xleftmargin=1em,
+  breaklines=true,
+}
+
+\newcommand{\uml}[1]{\textsf{#1}}
+\newcommand{\java}[1]{\texttt{#1}}
+\newcommand{\fwd}{\ensuremath{\longrightarrow}}
+\newcommand{\bwd}{\ensuremath{\longleftarrow}}
+
+\title{\textbf{UML2Java --- Specification of the Intended Transformation}\\
+\large Mapping rules between the UML class-diagram metamodel and the Java AST
+metamodel, with conditions and examples}
+\author{Benchmarx example \texttt{uml2java}}
+\date{October 2026}
+
+\begin{document}
+\maketitle
+
+\tableofcontents
+
+% ----------------------------------------------------------------------------
+\section{Overview}
+
+The benchmark synchronises \uml{Uml.Model} class-diagram models (source) with
+\java{CompilationUnit}s (target). Both directions are specified:
+
+\begin{itemize}[nosep]
+  \item \textbf{Forward (F):} \uml{Model} \fwd{} \java{CompilationUnit}
+  \item \textbf{Backward (B):} \java{CompilationUnit} \fwd{} \uml{Model}
+\end{itemize}
+
+The backward direction is the \emph{mirror} of the forward direction: it
+recognises exactly the shapes the forward direction generates, so that a
+forward-then-backward roundtrip restores the source model. Where the backward
+direction must \emph{interpret} Java constructs (e.g.\ accessor patterns),
+the interpretation rules are given explicitly.
+
+\subsection{Global conventions}
+
+\begin{description}[style=nextline]
+  \item[Primitive types.] The UML package \uml{PrimitiveTypes} is never
+  rendered as a Java declaration; its types are referenced by simple name.
+  Type mapping (both directions):
+  \begin{center}
+  \begin{tabular}{lll}
+    \toprule
+    \uml{PrimitiveType} & \java{Type} (forward) & backward decodes to \\
+    \midrule
+    \uml{String}  & \java{String} (reference type) & \uml{String} \\
+    \uml{Integer}, \uml{UnlimitedNatural} & \java{int} & \uml{Integer} \\
+    \uml{Boolean} & \java{boolean} & \uml{Boolean} \\
+    \uml{Real}, \uml{Double}, \uml{Float} & \java{double} & \uml{Real} \\
+    any other primitive & reference type of the same name & same-named primitive \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \item[Visibility.] \uml{VisibilityKind} and \java{Visibility} map 1:1
+  (\uml{public}$\leftrightarrow$\java{public}, \uml{private},
+  \uml{protected}, \uml{package}).
+
+  \item[Packages.] The UML package hierarchy maps to the \emph{dotted} Java
+  package name: nested packages \uml{model.sub} produce the declaration
+  \java{package model.sub;}. Backward, the qualified name is split on
+  ``\texttt{.}'' into nested packages. All classifiers of all packages are
+  declared in the single compilation unit.
+
+  \item[Skipped constructs.] \uml{Signal}, \uml{Reception},
+  \uml{DataType} (non-primitive), \uml{Component}, \uml{Dependency},
+  \uml{Usage}, and \uml{Comment} have no Java counterpart and are ignored.
+  \uml{PrimitiveType}s are referenced, never declared.
+
+  \item[Name collisions.] Two members with the same name in one class make
+  the input invalid; the transformation throws an
+  \java{IllegalStateException}.
+\end{description}
+
+% ----------------------------------------------------------------------------
+\section{Model-level constructs}
+
+\subsection{Model \fwd{} CompilationUnit} \hfill\textit{(F, B)}
+
+\textbf{Rule.} The root \uml{Model} corresponds to the \java{CompilationUnit}.
+The package declaration is derived from the nested-package path (Section~1.1).
+The \uml{Model} itself has no name contribution.
+
+\begin{lstlisting}[language=umltext]
+Model UmlModel {
+    package model { class Person { ... } }
+}
+\end{lstlisting}
+\fwd
+\begin{lstlisting}[language=javatext]
+package model;
+public class Person { ... }
+\end{lstlisting}
+
+\subsection{Package \fwd{} package declaration} \hfill\textit{(F, B)}
+
+\textbf{Rule.} Every nested package (except \uml{PrimitiveTypes}) contributes
+one segment to the dotted package name, in hierarchy order. Backward, the
+segments are split and re-nested.
+
+\begin{lstlisting}[language=umltext]
+package model { package sub { class Inner { } } }
+\end{lstlisting}
+\fwd
+\begin{lstlisting}[language=javatext]
+package model.sub;
+class Inner { }
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+\section{Classifiers}
+
+\subsection{Class \fwd{} ClassDeclaration} \hfill\textit{(F, B)}
+
+\textbf{Rule.} A \uml{Class} becomes a \java{ClassDeclaration} with
+\begin{itemize}[nosep]
+  \item \java{visibility} from the UML visibility,
+  \item \java{isAbstract} from \uml{isAbstract},
+  \item \java{isFinal} from \uml{isFinalSpecialization}.
+\end{itemize}
+
+\begin{lstlisting}[language=umltext]
+public abstract class Shape { }
+\end{lstlisting}
+\fwd
+\begin{lstlisting}[language=javatext]
+public abstract class Shape { }
+\end{lstlisting}
+
+\subsection{Interface \fwd{} InterfaceDeclaration} \hfill\textit{(F, B)}
+
+\textbf{Rule.} A \uml{Interface} becomes a \java{InterfaceDeclaration} with
+visibility; its owned attributes become fields and its operations become
+abstract-style methods without body.
+
+\begin{lstlisting}[language=umltext]
+public interface Pet { getName() : String }
+\end{lstlisting}
+\fwd
+\begin{lstlisting}[language=javatext]
+public interface Pet {
+    public String getName();
+}
+\end{lstlisting}
+
+\subsection{Enumeration \fwd{} EnumDeclaration} \hfill\textit{(F, B)}
+
+\textbf{Rule.} A \uml{Enumeration} becomes a \java{EnumDeclaration}; each
+\uml{EnumerationLiteral} becomes an \java{EnumConstantDeclaration} of the
+same name, in order.
+
+\begin{lstlisting}[language=umltext]
+enum Color { RED, GREEN }
+\end{lstlisting}
+\fwd
+\begin{lstlisting}[language=javatext]
+public enum Color { RED, GREEN }
+\end{lstlisting}
+
+\subsection{Generalization (Class \fwd{} Class) \fwd{} extends} \hfill\textit{(F, B)}
+
+\textbf{Rule.} A \uml{Generalization} whose \uml{specific} is a class and
+whose \uml{general} is a class sets the \java{superclass} reference.
+
+\begin{lstlisting}[language=umltext]
+class Dog generalizes class Animal
+\end{lstlisting}
+\fwd
+\begin{lstlisting}[language=javatext]
+public class Dog extends Animal { }
+\end{lstlisting}
+
+\subsection{Generalization (Interface \fwd{} Interface) \fwd{} extends} \hfill\textit{(F, B)}
+
+\textbf{Rule.} A \uml{Generalization} between interfaces extends the
+\java{extendedInterfaces} list of the \java{InterfaceDeclaration}.
+
+\begin{lstlisting}[language=umltext]
+interface Pet generalizes interface Named
+\end{lstlisting}
+\fwd
+\begin{lstlisting}[language=javatext]
+public interface Pet extends Named { }
+\end{lstlisting}
+
+\subsection{InterfaceRealization \fwd{} implements} \hfill\textit{(F, B)}
+
+\textbf{Rule.} A \uml{InterfaceRealization} of a class realising an interface
+adds the interface name to the \java{permits} list of the
+\java{ClassDeclaration}. The Java metamodel has no dedicated
+``implements'' reference for classes; \java{ClassDeclaration.permits}
+(semantically the ``sealed permits'' clause) is reused to encode interface
+realization (see the AST correspondence document for details).
+
+\begin{lstlisting}[language=umltext]
+class Cat realizes interface Pet
+\end{lstlisting}
+\fwd
+\begin{lstlisting}[language=javatext]
+public class Cat implements Pet { }
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+\section{Properties (attributes)}
+
+Let $p$ be a \uml{Property} owned by a class (or interface) with
+\emph{no} \uml{association} reference, name $n$, type $T$, lower bound $l$,
+upper bound $u$.
+
+\subsection{Type mapping and multiplicity encoding} \hfill\textit{(F, B)}
+
+\textbf{Rule.} The Java type of the member is determined by $T$ (Section~1.1)
+and the multiplicity:
+
+\begin{center}
+\begin{tabular}{llll}
+  \toprule
+  Multiplicity $[l..u]$ & Java type & Annotations & Condition \\
+  \midrule
+  $[1..1]$ (default) & $T'$ & --- & default \\
+  $[0..1]$ & $T'$ & \java{@Nullable} & $l{=}0, u{=}1$ \\
+  $[0..*]$ & \java{List<}$T'$\java{>} & --- & $l{=}0, u{=}{-}1$ \\
+  $[1..*]$ & \java{List<}$T'$\java{>} & \java{@Min(1)} & $l{=}1, u{=}{-}1$ \\
+  $[l..*]$, $l{\geq}2$ & \java{List<}$T'$\java{>} & \java{@Min($l$)} & $u{=}{-}1$ \\
+  $[l..u]$, $u{\geq}2$ & \java{List<}$T'$\java{>} & \java{@Min($l$)}\footnotemark\ \java{@Max($u$)} & otherwise \\
+  \bottomrule
+\end{tabular}
+\end{center}
+\footnotetext{\java{@Min} is omitted when $l{=}0$.}
+
+where $T'$ is the mapped base type. \textbf{Backward}, the annotations are
+decoded back into bounds: a \java{List} type means $u{=}{-}1$ with
+$l{=}$\java{@Min} (default 0); a non-list type means $u{=}$\java{@Max}
+(default 1) and $l{=}0$ iff \java{@Nullable} is present, else $l{=}1$.
+
+\begin{lstlisting}[language=umltext]
+class Person {
+    name : String            // 1..1
+    age : Integer [0..1]
+    nicknames : String [0..*]
+    dice : Integer [2..4]
+}
+\end{lstlisting}
+\fwd
+\begin{lstlisting}[language=javatext]
+public class Person {
+    private String name;
+    @Nullable private int age;
+    private List<String> nicknames;
+    @Min(2) @Max(4) private List<Integer> dice;
+    // + accessor methods, see Section 3.2
+}
+\end{lstlisting}
+
+\subsection{Property encoding: private field + accessors} \hfill\textit{(F, B)}
+
+\textbf{Rule.} Every non-derived property is mapped \emph{1:n}: the field is
+always \java{private}; accessor methods carry the property's UML visibility:
+
+\begin{center}
+\begin{tabular}{ll}
+  \toprule
+  Java member & Condition \\
+  \midrule
+  \java{private} field & always (never rendered with another visibility) \\
+  \java{$vis$ $T'$ getXxx()} & always; $vis$ = \java{Property}\texttt{::}\java{visibility} \\
+  \java{$vis$ void setXxx($T'$ x)} & single-valued and not read-only \\
+  \java{$vis$ void addXxx($T'$ x)} / \java{removeXxx($T'$ x)} & multi-valued and not read-only \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+For multi-valued properties the getter returns \java{List<}$T'$\java{>} and
+the mutator parameter is the singularised element type. Static properties
+produce static accessors. \textbf{Backward}, the classification is:
+
+\begin{center}
+\begin{tabular}{lll}
+  \toprule
+  Observed Java pattern & UML result & Visibility from \\
+  \midrule
+  field + getter + mutator(s) & writable property (end candidate if class-typed) & accessor \\
+  field + getter, no mutator & read-only property (\uml{isReadOnly}) & accessor \\
+  bare field, no accessors & read-only property, \uml{private} & field \\
+  lone getter, no field & derived property & accessor \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Note the asymmetry this creates: read-only is encoded by the \emph{absence of
+a mutator}, not by the \java{final} modifier (a bare field is read-only and
+private; \java{final} on the field is not decoded). A class-typed property
+with accessors is re-derived as a navigable association end (a one-way
+association if no opposite candidate exists); a primitive-typed property with
+accessors is a plain attribute.
+
+\subsection{Modifiers} \hfill\textit{(F, B)}
+
+\textbf{Rule.} \uml{isStatic} \fwd{} \java{isStatic} on the field \emph{and}
+the accessors. \uml{isReadOnly} \fwd{} the \emph{absence of a mutator}
+(setter / add+remove); the field is additionally \java{final}.
+\textbf{Backward}, \java{static} decodes to \uml{isStatic}; read-only decodes
+from the missing mutator. The field is always \java{private} (except in the
+field-only encoding, Section~5.4).
+
+\begin{lstlisting}[language=umltext]
+class Person {
+    ssn : String {readOnly}
+    counter : Integer (static)
+}
+\end{lstlisting}
+\fwd
+\begin{lstlisting}[language=javatext]
+public class Person {
+    private final String ssn;
+    public String getSsn() { return ssn; }        // no setSsn
+    private static int counter;
+    public static int getCounter() { return counter; }
+    public static void setCounter(int counter) { }
+}
+\end{lstlisting}
+
+\subsection{Default value} \hfill\textit{(F, B)}
+
+\textbf{Rule.} A non-null \uml{defaultValue} becomes the field initializer,
+rendered as a literal according to the property type: \uml{String} \fwd{}
+string literal, \uml{Integer}/\uml{UnlimitedNatural} \fwd{} number literal,
+\uml{Boolean} \fwd{} boolean literal; any other type falls back to a string
+literal. \textbf{Backward}, string/number/boolean/\java{null} initializers
+are decoded into \uml{defaultValue}.
+
+\begin{lstlisting}[language=umltext]
+title : String = "n/a"
+\end{lstlisting}
+\fwd
+\begin{lstlisting}[language=javatext]
+private String title = "n/a";
+\end{lstlisting}
+
+\subsection{Derived properties} \hfill\textit{(F, B)}
+
+\textbf{Rule.} A \uml{isDerived} property produces \emph{no} field. Instead a
+public getter \java{getXxx} is generated with the mapped return type:
+\begin{itemize}[nosep]
+  \item in a concrete class: with an empty body returning \java{null};
+  \item in an abstract class or interface: without body (abstract).
+\end{itemize}
+\textbf{Backward}, a lone getter \java{getXxx} (no parameters, no matching
+field, no setter) is interpreted as a derived property named $n$
+(decapitalised). A \java{@Nullable} annotation on the getter decodes to
+$[0..1]$.
+
+\begin{lstlisting}[language=umltext]
+class Person { /fullName : String }   // derived
+\end{lstlisting}
+\fwd
+\begin{lstlisting}[language=javatext]
+public class Person {
+    public String getFullName() {
+        return null;
+    }
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+\section{Operations}
+
+\subsection{Operation \fwd{} MethodDeclaration} \hfill\textit{(F, B)}
+
+\textbf{Rule.} A \uml{Operation} becomes a \java{MethodDeclaration}:
+\begin{itemize}[nosep]
+  \item \uml{IN}/\uml{INOUT} parameters \fwd{} \java{SingleVariableDeclaration}s
+        (name and mapped type);
+  \item the \uml{RETURN} parameter \fwd{} the return type (omitted if
+        \java{void} or absent);
+  \item \uml{isStatic}/\uml{isFinal} \fwd{} the corresponding modifiers;
+  \item \uml{isAbstract} \fwd{} \java{isAbstract} and no body;
+  \item \uml{raisedExceptions} referencing classes or interfaces \fwd{}
+        \java{throws} clause (signals are dropped);
+  \item otherwise the method receives an empty body --- except in interfaces,
+        where methods never have a body.
+\end{itemize}
+
+\textbf{Backward}, every method that is \emph{not} an accessor of a known
+field (Section~5) and not a lone getter becomes an operation; parameters and
+return type are decoded via the type mapping.
+
+\begin{lstlisting}[language=umltext]
+public abstract class Shape {
+    abstract area() : Double;
+    describe(prefix : String) : String;
+}
+\end{lstlisting}
+\fwd
+\begin{lstlisting}[language=javatext]
+public abstract class Shape {
+    public abstract double area();
+    public String describe(String prefix) { }
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+\section{Associations}
+
+Let $a$ be a binary \uml{Association} with member ends $e_1$ (owned by class
+$C_1$, typed by $C_2$) and $e_2$ (owned by $C_2$, typed by $C_1$). Only
+\emph{navigable} ends (those owned as \uml{ownedAttributes} of their class)
+produce Java members; a non-navigable end produces nothing on its class.
+Navigable ends use exactly the same 1:n encoding as plain attributes
+(Section~3.2): private field + accessors carrying the end's visibility. The
+association itself has no Java node --- it is realised \emph{distributedly}
+by the member sets of both classes (see the AST correspondence document,
+Section~2).
+
+\subsection{Navigable end, single-valued} \hfill\textit{(F, B)}
+
+\textbf{Rule.} A navigable end with $u \leq 1$ produces, in the owning class:
+\begin{lstlisting}[language=javatext]
+@Nullable private C2 name;          // @Nullable iff lower = 0
+public C2 getName() { return name; }
+public void setName(C2 name) { }
+\end{lstlisting}
+
+\textbf{Backward}, the pattern \emph{field + getter + setter} typed by
+another class is interpreted as a navigable end and paired with the opposite
+end into an association (pass 2, Section~5.3).
+
+\begin{lstlisting}[language=umltext]
+association { end Person.employer [0..1]; end Company.employees [0..*] }
+\end{lstlisting}
+\fwd (on \java{Person})
+\begin{lstlisting}[language=javatext]
+@Nullable private Company employer;
+public Company getEmployer() { return employer; }
+public void setEmployer(Company employer) { }
+\end{lstlisting}
+
+\subsection{Navigable end, multi-valued} \hfill\textit{(F, B)}
+
+\textbf{Rule.} A navigable end with $u > 1$ or $u = -1$ produces:
+\begin{lstlisting}[language=javatext]
+private List<C2> name;              // + @Min/@Max per Section 3.1
+public List<C2> getName() { return name; }
+public void addName(C2 name) { }    // parameter: singular(name)
+public void removeName(C2 name) { }
+\end{lstlisting}
+
+The \emph{singularisation} heuristic strips a trailing ``s'' (``ies'' \fwd{}
+``y'', ``ses'' \fwd{} ``se''); a name not ending in ``s'' is used unchanged.
+
+\begin{lstlisting}[language=umltext]
+end Company.employees [0..*] typed Person
+\end{lstlisting}
+\fwd (on \java{Company})
+\begin{lstlisting}[language=javatext]
+private List<Person> employees;
+public List<Person> getEmployees() { return employees; }
+public void addEmployees(Person employee) { }
+public void removeEmployees(Person employee) { }
+\end{lstlisting}
+
+\subsection{Pairing ends into associations (backward)} \hfill\textit{(B)}
+
+\textbf{Rule.} After all classes are derived, unpaired end candidates are
+paired: an end $e$ owned by $C_1$ typed $C_2$ is paired with the first
+unpaired candidate owned by $C_2$ typed $C_1$; both become member ends of one
+association owned by $C_1$. An end candidate whose type is not a known class
+(e.g.\ a primitive) is demoted to a plain attribute with the resolved type.
+
+\subsection{Field-only encoding (decision)} \hfill\textit{(F)}
+
+\textbf{Rule.} If the decision \uml{PREFER\_FIELD\_ONLY\_ASSOCIATIONS} is
+enabled, \emph{every} property (attribute or navigable end) produces a
+single \emph{public} field without accessors. (Backward, a field without
+accessors is a read-only private attribute, so this encoding is
+forward-only.)
+
+\begin{lstlisting}[language=javatext]
+public Company employer;            // instead of field + accessors
+public String name;                 // attributes too
+\end{lstlisting}
+
+\subsection{Aggregation} \hfill\textit{(F)}
+
+\textbf{Rule.} \uml{AggregationKind} (\uml{none}, \uml{shared},
+\uml{composite}) is recorded on the end and preserved backward, but does not
+change the generated Java signatures (it would only affect accessor
+semantics, which are out of scope).
+
+\subsection{Deleting one end deletes the association} \hfill\textit{(F, incremental)}
+
+\textbf{Rule.} Deleting one end of a paired association deletes the
+\emph{whole} association: the opposite end's field and accessors are removed
+as well (``option b'').
+
+% ----------------------------------------------------------------------------
+\section{Incremental propagation}
+
+Beyond batch, both directions support \emph{incremental} propagation driven
+by recorded edit steps (\java{CreateNode}, \java{CreateEdge},
+\java{ChangeAttribute}, \java{DeleteNode}, \java{DeleteEdge} and friends).
+
+\subsection{Forward increment} \hfill\textit{(F)}
+
+\textbf{Rule.} Each edit step is applied to the existing compilation unit via
+the correspondence map:
+\begin{itemize}[nosep]
+  \item \emph{Rename} of a class/property/operation renames the Java
+  declaration; renaming a property also renames its accessors.
+  \item \emph{Shape change} of a property (derived flag, bounds, type,
+  aggregation) removes the old field/accessors/getter and re-transforms the
+  property (\java{rebuildProperty}).
+  \item \emph{Create} of a classifier/property/operation/literal transforms
+  the new element relative to its corresponding container; creating a package
+  recomputes the qualified package name.
+  \item \emph{Delete} of an association end removes the whole association
+  (Section~5.6); other deletions remove the corresponding Java member.
+  \item A \java{DeleteEdge}+ \java{CreateEdge} pair on
+  \uml{ownedAttributes} of the same property is a \emph{move}: the field and
+  its accessors are relocated to the new owning class.
+\end{itemize}
+
+\subsection{Backward increment} \hfill\textit{(B)}
+
+\textbf{Rule.} Backward reconciliation works at \emph{class granularity}:
+the edit steps determine the set of affected type declarations; each affected
+class is re-derived in place from its current Java members
+(\java{reconcileClass}), unpairing and re-pairing association ends as needed.
+Interfaces and enumerations are reconciled analogously
+(\java{reconcileInterface}, \java{reconcileEnum}). Deleted declarations
+(\java{eContainer} $=$ \java{null} at propagation time, carried by a recorded
+\java{DeleteEdge}) remove their UML counterparts, including association ends
+owned by the deleted class.
+
+\subsection{Concurrent edits and conflicts} \hfill\textit{(F+B)}
+
+\textbf{Rule.} When both sides are edited simultaneously, the edits are
+resolved \emph{sequentially}: the preferred side (per
+\uml{PREFER\_SOURCE\_ON\_CONFLICT}) is propagated first, then the other
+side's edit is reconciled on top. Conflicting changes therefore resolve to
+whichever propagation runs last; several postconditions may be legitimate and
+the test suite accepts the observed alternatives.
+
+% ----------------------------------------------------------------------------
+\section{Complete example}
+
+\textbf{Source (UML):}
+\begin{lstlisting}[language=umltext]
+Model UmlModel {
+    package model {
+        public class Person {
+            public name : String[1]
+            public age : Integer[0..1]
+            public /fullName : String[1]
+            public employer : Company[0..1]
+        }
+        public class Company {
+            public name : String[1]
+            public employees : Person[0..*]
+        }
+        association { end Person.employer [0..1];
+                      end Company.employees [0..*] }
+    }
+}
+\end{lstlisting}
+
+\fwd{} \textbf{Target (Java):}
+\begin{lstlisting}[language=javatext]
+package model;
+
+public class Person {
+    private String name;
+    public String getName() { return name; }
+    public void setName(String name) { }
+    @Nullable private int age;
+    public int getAge() { return age; }
+    public void setAge(int age) { }
+    public String getFullName() {
+        return null;
+    }
+    @Nullable private Company employer;
+    public Company getEmployer() { return employer; }
+    public void setEmployer(Company employer) { }
+}
+
+public class Company {
+    private String name;
+    public String getName() { return name; }
+    public void setName(String name) { }
+    private List<Person> employees;
+    public List<Person> getEmployees() { return employees; }
+    public void addEmployees(Person employee) { }
+    public void removeEmployees(Person employee) { }
+}
+\end{lstlisting}
+
+\textbf{Backward} from this target restores the source model exactly: the
+writable class-typed properties are recognised as association ends and
+paired, the lone getter as a derived property, and the \java{@Nullable}
+annotations as lower bound 0.
+
+% ----------------------------------------------------------------------------
+\section{Summary table}
+
+\begin{longtable}{p{5.2cm}p{6.2cm}c}
+  \toprule
+  \textbf{UML construct} & \textbf{Java construct} & \textbf{Dir.} \\
+  \midrule
+  \endhead
+  \uml{Model} & \java{CompilationUnit} & F, B \\
+  \uml{Package} (nested) & dotted \java{PackageDeclaration} name & F, B \\
+  \uml{Class} & \java{ClassDeclaration} (+visibility, abstract, final) & F, B \\
+  \uml{Interface} & \java{InterfaceDeclaration} & F, B \\
+  \uml{Enumeration} / literal & \java{EnumDeclaration} / constant & F, B \\
+  \uml{PrimitiveType} & referenced by name, never declared & F, B \\
+  \uml{Property}, not derived & \java{private} field + accessors (1:n) & F, B \\
+  \uml{Property}, multi & \java{private List<}$T$\java{>} field + get/add/remove & F, B \\
+  \java{Property}\texttt{::}\java{visibility} & visibility of the accessors & F, B \\
+  \uml{isReadOnly} & no mutator (+ \java{final} field) & F, B \\
+  \uml{Property}, derived & public getter \java{getXxx} & F, B \\
+  \uml{isReadOnly} & \java{final} & F, B \\
+  \uml{isStatic} & \java{static} & F, B \\
+  \uml{defaultValue} & field initializer & F, B \\
+  $[0..1]$ & \java{@Nullable} & F, B \\
+  $[l..u]$ non-default & \java{@Min($l$)}/\java{@Max($u$)} on \java{List} & F, B \\
+  \uml{Operation} & \java{MethodDeclaration} (+params, return, throws) & F, B \\
+  \uml{Parameter} IN/INOUT & \java{SingleVariableDeclaration} & F, B \\
+  \uml{Parameter} RETURN & return type & F, B \\
+  \uml{isAbstract} (op.) & \java{abstract}, no body & F, B \\
+  \uml{Generalization} (class to class) & \java{extends} & F, B \\
+  \uml{Generalization} (interface to interface) & \java{extends} on interface & F, B \\
+  \uml{InterfaceRealization} & \java{implements} (via \java{permits}) & F, B \\
+  navigable end, single & field + getter + setter (same as attribute) & F, B \\
+  navigable end, multi & field + getter + add + remove (same as attribute) & F, B \\
+  non-navigable end & nothing & F \\
+  \uml{AggregationKind} & recorded, no signature change & F, B \\
+  \uml{Signal}, \uml{Reception}, \uml{DataType}, \uml{Component},
+    \uml{Dependency}, \uml{Usage}, \uml{Comment} & skipped & --- \\
+  \bottomrule
+\end{longtable}
+
+\end{document}

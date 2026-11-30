@@ -1,0 +1,645 @@
+% Compilation: pdflatex state2impl-abstract-syntax-mappings.tex (twice for references)
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, fit, backgrounds}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue!60!black, urlcolor=blue!60!black,
+  pdftitle={state2impl: Abstract Syntax Mappings}, pdfauthor={BenchmarX state2impl}}
+
+% inline code (texttt-based: safe inside tables; write specials escaped)
+\newcommand{\scin}[1]{\texttt{#1}}
+\newcommand{\jain}[1]{\texttt{#1}}
+% metaclass references
+\newcommand{\SC}[1]{\textsc{#1}}
+\newcommand{\JV}[1]{\textsc{#1}}
+% rule reference
+\newcommand{\ruleref}[1]{\textsc{#1}}
+
+% feature path: Class.feature (sf = structural feature)
+\newcommand{\sfeat}[2]{\texttt{#1.#2}}
+
+\title{The \texttt{state2impl} Benchmark in Detail, Part II\\
+\large Abstract-Syntax Mappings between the Statechart and Java Metamodels}
+\author{Thomas Buchmann}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This document specifies the consistency relation of the \texttt{state2impl}
+benchmark at the level of the \emph{abstract syntax}: every mapping is stated
+between metaclasses and structural features of the Statechart metamodel
+(\texttt{Statechart.ecore}) and the Java metamodel (\texttt{Java.ecore} of the
+\texttt{uml2java} example), with the applicability condition, the feature
+assignments of both directions, and an \emph{object-diagram} example (instances
+rather than concrete syntax). It is the companion of the concrete-syntax
+description in \texttt{state2impl-correspondence-rules.tex}; the two documents
+describe the same relation, and the reference implementation
+(\texttt{State2Java} / \texttt{Java2State}) realises exactly these mappings.
+\end{abstract}
+
+\tableofcontents
+
+\section{Metamodels}
+\label{sec:metamodels}
+
+\subsection{Source: Statechart}
+\label{sec:mm-sc}
+
+Figure~\ref{fig:mm-sc} shows the relevant excerpt of the Statechart
+metamodel. Notation: \SC{Metaclass} names; features as
+\texttt{feature : Type} with multiplicity, containment marked with
+$\blacklozenge$.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\small,
+  class/.style={draw, rounded corners=1pt, inner sep=4pt, align=left},
+  isA/.style={-{Triangle[length=2mm]}, draw},
+  cont/.style={-{Diamond[length=2.5mm]}, thick, draw},
+]
+\node[class] (sm) {\textbf{\SC{StateMachine}}\\[-1pt]
+  \texttt{name : String}\\
+  $\blacklozenge$ \texttt{regions : Region [0..*]}};
+\node[class, below=8mm of sm] (rg) {\textbf{\SC{Region}}\\[-1pt]
+  \texttt{name : String}\\
+  $\blacklozenge$ \texttt{vertices : Vertex [0..*]}\\
+  $\blacklozenge$ \texttt{transitions : Transition [0..*]}\\
+  \texttt{statechart : StateMachine [0..1]}};
+\node[class, below=8mm of rg] (vx) {\textbf{\SC{Vertex}} (abstract)\\[-1pt]
+  \texttt{name : String}\\
+  \texttt{region : Region [0..1]}\\
+  \texttt{outgoing : Transition [0..*]}\\
+  \texttt{incoming : Transition [0..*]}};
+\node[class, below left=6mm and -2mm of vx] (st) {\textbf{\SC{State}} (abstract)\\[-1pt]
+  \texttt{entryAction : String}\\
+  \texttt{exitAction : String}};
+\node[class, below right=6mm and -14mm of vx] (ps) {\textbf{\SC{Pseudostate}}\\[-1pt]
+  \texttt{kind : PseudostateKind}\\
+  \phantom{x}\texttt{= initial $|$ choice $|$ junction}};
+\node[class, below=7mm of st] (ss) {\textbf{\SC{SimpleState}}};
+\node[class, below=3mm of ss] (cs) {\textbf{\SC{CompositeState}}\\[-1pt]
+  $\blacklozenge$ \texttt{regions : Region [0..*]}};
+\node[class, below=3mm of ss, xshift=42mm] (fs) {\textbf{\SC{FinalState}}};
+\node[class, below=8mm of rg, xshift=52mm] (tr) {\textbf{\SC{Transition}}\\[-1pt]
+  \texttt{trigger : String}\\
+  \texttt{guard : String}\\
+  \texttt{action : String}\\
+  \texttt{source : Vertex [1]}\\
+  \texttt{target : Vertex [1]}\\
+  \texttt{region : Region [0..1]}};
+
+\draw[cont] (sm) -- (rg);
+\draw[isA] (vx) -- (st);
+\draw[isA] (vx) -- (ps);
+\draw[isA] (st) -- (ss);
+\draw[isA] (st) -- (cs);
+\draw[isA] (st) -- (fs);
+\draw[cont] (rg) -- (tr);
+\end{tikzpicture}%
+}% end resizebox
+\caption{Statechart metamodel excerpt (containment $\blacklozenge$,
+generalisation arrows).}
+\label{fig:mm-sc}
+\end{figure}
+
+\subsection{Target: Java}
+\label{sec:mm-java}
+
+The target uses the Java metamodel of the \texttt{uml2java} example. The
+metaclasses used by the pattern (with the features relevant to the mappings)
+are:
+\begin{center}
+\small
+\begin{tabular}{@{}l@{\hspace{8mm}}l@{\hspace{8mm}}l@{}}
+\JV{CompilationUnit} & \JV{ClassDeclaration} & \JV{EnumDeclaration}\\
+\texttt{typeDeclarations} & \texttt{name}, \texttt{visibility} & \texttt{name}, \texttt{constants}\\
+\texttt{packageDecl} & \texttt{bodyDeclarations} & \\
+\midrule
+\JV{EnumConstantDeclaration} & \JV{FieldDeclaration} & \JV{VariableDeclarationFragment}\\
+\texttt{name} & \texttt{type}, \texttt{fragments} & \texttt{name}, \texttt{initializer}\\
+\midrule
+\JV{MethodDeclaration} & \JV{Block} & \JV{SwitchStatement}\\
+\texttt{name}, \texttt{visibility} & \texttt{statements} & \texttt{selector}, \texttt{cases}\\
+\texttt{returnType}, \texttt{body} & & \\
+\midrule
+\JV{SwitchCase} & \JV{IfStatement} & \JV{ExpressionStatement}\\
+\texttt{labels}, \texttt{body} & \texttt{condition}, \texttt{thenStatement} & \texttt{expression}\\
+\midrule
+\JV{BreakStatement} & \JV{Assignment} & \JV{NameExpression}\\
+(none) & \texttt{leftHandSide}, \texttt{operator} & \texttt{identifier}\\
+ & \texttt{rightHandSide} & \\
+\midrule
+\JV{MethodCall} & \multicolumn{2}{l}{plus the expression classes of the opaque subset}\\
+\texttt{target}, \texttt{methodName}, \texttt{arguments} & \multicolumn{2}{l}{(literals, binary and unary expressions)}\\
+\end{tabular}
+\end{center}
+
+\section{Mapping Notation}
+\label{sec:notation}
+
+Each mapping $m$ is specified as a table:
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Field} & \textbf{Content}\\
+\midrule
+Condition & applicability predicate on source (forward) / target (backward)\\
+Source & source pattern: metaclass + feature bindings\\
+Target & target pattern: metaclass + feature bindings\\
+Forward & feature assignments performed by \texttt{State2Java}\\
+Backward & feature assignments performed by \texttt{Java2State}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Feature paths are written \texttt{Class.feature}; string derivations use
+$\mathit{cap}(s)$ (capitalise), $\mathit{decap}(s)$ (decapitalise), and
+$s + t$ (concatenation). \emph{Sorted} means the collection is ordered by the
+named key (deterministic output). Object-diagram examples use the notation
+\texttt{ClassName\{feature=value\}} with containment by indentation and
+references by name.
+
+\section{Mappings}
+\label{sec:mappings}
+
+% ================================================================
+\subsection{\ruleref{M1}: Machine $\leftrightarrow$ Class}
+\label{sec:m1}
+
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm}p{12.6cm}@{}}
+\toprule
+Condition & always (exactly one machine per dialogue)\\
+Source & \SC{StateMachine} $m$\\
+Target & \JV{ClassDeclaration} $c$ with \texttt{visibility=public}, contained in
+\texttt{CompilationUnit.typeDeclarations[0]}\\
+Forward & $c.\texttt{name} := m.\texttt{name}$\\
+Backward & $m.\texttt{name} := c.\texttt{name}$ where $c$ is the first
+\JV{ClassDeclaration} in \texttt{typeDeclarations}\\
+\bottomrule
+\end{tabular}
+
+\paragraph{Example.}
+\begin{lstlisting}[basicstyle=\ttfamily\small,frame=single,framerule=0.3pt,columns=flexible]
+StateMachine{name="TrafficLight", regions=[r1]}
+  Region{name=null, vertices=[], transitions=[]}          r1
+
+CompilationUnit{typeDeclarations=[c1]}
+  ClassDeclaration{name="TrafficLight", visibility=public} c1
+\end{lstlisting}
+
+% ================================================================
+\subsection{\ruleref{M2}: Top-Level States $\leftrightarrow$ Enum Constants}
+\label{sec:m2}
+
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm}p{12.6cm}@{}}
+\toprule
+Condition & $s \in \mathit{states}(r_0)$ where $r_0 = m.\texttt{regions}[0]$
+and $\mathit{states}(r)$ = the \SC{State} instances of $r.\texttt{vertices}$\\
+Source & \SC{State} $s$ (any subclass) in the top region\\
+Target & \JV{EnumConstantDeclaration} $k$ in
+\JV{EnumDeclaration} $E_M$ with $E_M.\texttt{name} = m.\texttt{name} +
+\texttt{"State"}$, $E_M$ contained in \texttt{typeDeclarations}; $E_M$ exists
+iff $\mathit{states}(r_0) \neq \emptyset$\\
+Forward & $k.\texttt{name} := s.\texttt{name}$; constants appended in
+$\mathit{states}(r_0)$ sorted by \texttt{name}\\
+Backward & a \SC{State} $s$ in $r_0$ with $s.\texttt{name} := k.\texttt{name}$;
+the subclass is determined by \ruleref{M3} (composite) and the
+\texttt{Final*} naming convention (final), else \SC{SimpleState}\\
+\bottomrule
+\end{tabular}
+
+\paragraph{Example.}
+\begin{lstlisting}[basicstyle=\ttfamily\small,frame=single,framerule=0.3pt,columns=flexible]
+StateMachine{name="TrafficLight", regions=[r1]}
+  Region{vertices=[red, green]}                     r1
+    SimpleState{name="red"}                         red
+    SimpleState{name="green"}                       green
+
+CompilationUnit{typeDeclarations=[c1, e1]}
+  ClassDeclaration{name="TrafficLight"}              c1
+  EnumDeclaration{name="TrafficLightState",
+                  constants=[green, red]}            e1
+    EnumConstantDeclaration{name="green"}
+    EnumConstantDeclaration{name="red"}
+\end{lstlisting}
+
+% ================================================================
+\subsection{\ruleref{M3}: Composite State $\leftrightarrow$ Sub-Enum + Field}
+\label{sec:m3}
+
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm}p{12.6cm}@{}}
+\toprule
+Condition & $c$ is a \SC{CompositeState} (owns $\ge 1$ \SC{Region}); the core
+benchmark uses exactly one sub-region $r_c = c.\texttt{regions}[0]$\\
+Source & \SC{CompositeState} $c$\\
+Target & \JV{EnumDeclaration} $E_c$ with $E_c.\texttt{name} = c.\texttt{name} +
+\texttt{"State"}$, \texttt{visibility=public}; plus \JV{FieldDeclaration}
+$F_c$ in $c_1$.\texttt{bodyDeclarations} with \texttt{visibility=private},
+\texttt{type} $= E_c$ (as \JV{ClassOrInterfaceType}), and one
+\JV{VariableDeclarationFragment} $f_c$ with
+$f_c.\texttt{name} = \mathit{decap}(c.\texttt{name})$\\
+Forward & $E_c.\texttt{name} := c.\texttt{name} + \texttt{"State"}$;
+$f_c.\texttt{name} := \mathit{decap}(c.\texttt{name})$;
+$f_c.\texttt{initializer}$ per \ruleref{M5} applied to $r_c$\\
+Backward & a \JV{EnumDeclaration} $E_c$ with \texttt{name} ending in
+\texttt{"State"} other than $E_M$ identifies $c$ (composite name $=$
+$E_c.\texttt{name}$ minus suffix); $c$ must be a constant of $E_M$
+(\ruleref{M2}), else it is created defensively in $r_0$\\
+\bottomrule
+\end{tabular}
+
+\paragraph{Example.}
+\begin{lstlisting}[basicstyle=\ttfamily\small,frame=single,framerule=0.3pt,columns=flexible]
+StateMachine{name="Machine", regions=[r1]}
+  Region{vertices=[off, op]}                          r1
+    SimpleState{name="off"}                           off
+    CompositeState{name="Operational", regions=[r2]}  op
+      Region{vertices=[idle, run]}                     r2
+        SimpleState{name="idle"}                       idle
+        SimpleState{name="running"}                    run
+
+CompilationUnit{typeDeclarations=[c1, e1, e2]}
+  ClassDeclaration{name="Machine",
+                   bodyDeclarations=[F1, F2]}         c1
+    FieldDeclaration{type=MachineState}               F1
+      VariableDeclarationFragment{name="state",
+        initializer=NameExpression{id="off"}}
+    FieldDeclaration{type=OperationalState}            F2
+      VariableDeclarationFragment{name="operational",
+        initializer=NameExpression{id="idle"}}
+  EnumDeclaration{name="MachineState",
+                  constants=[Operational, off]}        e1
+  EnumDeclaration{name="OperationalState",
+                  constants=[idle, running]}          e2
+\end{lstlisting}
+
+% ================================================================
+\subsection{\ruleref{M4}: Sub-States $\leftrightarrow$ Sub-Enum Constants}
+\label{sec:m4}
+
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm}p{12.6cm}@{}}
+\toprule
+Condition & $s \in \mathit{states}(r_c)$ for a composite $c$ as in \ruleref{M3}\\
+Source & \SC{State} $s$ in the sub-region of composite $c$\\
+Target & \JV{EnumConstantDeclaration} $k$ in $E_c$\\
+Forward & $k.\texttt{name} := s.\texttt{name}$; sorted by \texttt{name}\\
+Backward & a \SC{State} $s$ in $r_c$ with $s.\texttt{name} :=
+k.\texttt{name}$ (subclass selection as in \ruleref{M2})\\
+\bottomrule
+\end{tabular}
+
+\paragraph{Example.} See \ruleref{M3}: \texttt{idle}, \texttt{running}
+$\leftrightarrow$ constants of \texttt{OperationalState}.
+
+% ================================================================
+\subsection{\ruleref{M5}: Initial Pseudostate $\leftrightarrow$ Field Initializer}
+\label{sec:m5}
+
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm}p{12.6cm}@{}}
+\toprule
+Condition & region $r$ contains a \SC{Pseudostate} $p$ with
+$p.\texttt{kind} = \texttt{initial}$ and exactly one
+$p.\texttt{outgoing}$ transition\\
+Source & \SC{Pseudostate} $p$ (initial) with transition $t_p$,
+$t_p.\texttt{target} = v$\\
+Target & \JV{VariableDeclarationFragment} $f$ of the region's state variable
+(\texttt{state} for $r_0$, $\mathit{decap}(c.\texttt{name})$ for $r_c$) with
+$f.\texttt{initializer}$ $=$ \JV{NameExpression} with
+\texttt{identifier} $= v.\texttt{name}$\\
+Forward & $f.\texttt{initializer} := \JV{NameExpression}\{v.\texttt{name}\}$;
+if $r$ has no initial pseudostate, $f.\texttt{initializer} := \bot$ (null)\\
+Backward & if $f.\texttt{initializer}$ is a \JV{NameExpression} $n$: create
+\SC{Pseudostate}$\{\texttt{name}=\texttt{"init"},
+\texttt{kind}=\texttt{initial}\}$ in $r$ and \SC{Transition} $t_p$ with
+$\texttt{source}=p$, $\texttt{target} = \mathit{vertex}(n.\texttt{identifier})$;
+else no pseudostate is created\\
+\bottomrule
+\end{tabular}
+
+\paragraph{Example.} See \ruleref{M3}: the initial pseudostate of $r_1$
+(target \texttt{off}) $\leftrightarrow$ \texttt{initializer} of fragment
+\texttt{state}; the initial pseudostate of $r_2$ (target \texttt{idle})
+$\leftrightarrow$ \texttt{initializer} of fragment \texttt{operational}.
+
+% ================================================================
+\subsection{\ruleref{M6}: Event $\leftrightarrow$ Dispatch Method}
+\label{sec:m6}
+
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm}p{12.6cm}@{}}
+\toprule
+Condition & $e \in \mathit{events}(m) = \{t.\texttt{trigger} \neq \texttt{""}
+\mid t$ transition with \SC{State} source$\}$, $e$ distinct; methods emitted
+sorted by $e$\\
+Source & event name $e$ (a \texttt{trigger} value)\\
+Target & \JV{MethodDeclaration} $d$ in $c_1$.\texttt{bodyDeclarations} with
+\texttt{visibility=public}, \texttt{returnType} $=$ \JV{VoidType},
+\texttt{body} $=$ \JV{Block} $b$ whose \texttt{statements[0]} is a
+\JV{SwitchStatement} $w$ with $w.\texttt{selector} =
+\JV{NameExpression}\{\texttt{"state"}\}$\\
+Forward & $d.\texttt{name} := \textit{cap}(e)$ prefixed with
+\texttt{"on"}; $w.\texttt{cases} :=$ one \JV{SwitchCase} per
+$s \in \mathit{states}(r_0)$ sorted by \texttt{name} (see \ruleref{M7})\\
+Backward & a \JV{MethodDeclaration} $d$ with
+$d.\texttt{name} = \texttt{"on"} + x$ yields the event
+$e := \mathit{decap}(x)$; the \JV{SwitchStatement}s of its body yield the
+transitions with $\texttt{trigger} = e$ (\ruleref{M7})\\
+\bottomrule
+\end{tabular}
+
+\paragraph{Example.}
+\begin{lstlisting}[basicstyle=\ttfamily\small,frame=single,framerule=0.3pt,columns=flexible]
+Transition{trigger="switch", source=red, target=green}
+
+MethodDeclaration{name="onSwitch", visibility=public,
+                  returnType=VoidType}          d1
+  Block{statements=[w1]}
+    SwitchStatement{selector=NameExpression{"state"},
+                    cases=[case(green), case(red)]}   w1
+\end{lstlisting}
+
+% ================================================================
+\subsection{\ruleref{M7}: Transition $\leftrightarrow$ Case Body Statements}
+\label{sec:m7}
+
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm}p{12.6cm}@{}}
+\toprule
+Condition & $t$ is a \SC{Transition} with \SC{State} source $s$ and
+$t.\texttt{trigger} = e$; let $v$ = the state variable of the region
+containing $t.\texttt{target}$ (\texttt{state} for $r_0$,
+$\mathit{decap}(c.\texttt{name})$ for $r_c$)\\
+Source & \SC{Transition} $t$ ($\texttt{source}=s$, $\texttt{target}=u$,
+$\texttt{trigger}=e$, $\texttt{guard}=g$, $\texttt{action}=a$)\\
+Target & a statement sequence $\Sigma$ in the \JV{SwitchCase} of $s$ in the
+dispatch method of $e$ (in the \emph{nested} \JV{SwitchStatement} over
+$v_c$ if $s$ is a sub-state of composite $c$):
+\begin{enumerate}[nosep,leftmargin=*,label=\arabic*.]
+  \item \JV{ExpressionStatement}$[\JV{MethodCall}\{\texttt{methodName}=
+        \texttt{"exit"} + s.\texttt{name}\}]$ --- only if
+        $s.\texttt{exitAction} \neq \texttt{""}$ (\ruleref{M9}),
+  \item \JV{ExpressionStatement}$[\mathit{parse}(a)]$ --- only if
+        $a \neq \texttt{""}$ (\ruleref{M8}),
+  \item \JV{ExpressionStatement}$[\JV{MethodCall}\{\texttt{methodName}=
+        \texttt{"enter"} + u.\texttt{name}\}]$ --- only if
+        $u.\texttt{entryAction} \neq \texttt{""}$ (\ruleref{M9}),
+  \item \JV{ExpressionStatement}$[\JV{Assignment}\{\texttt{leftHandSide}=
+        \JV{NameExpression}\{v\}, \texttt{operator}=\texttt{assign},
+        \texttt{rightHandSide}=\JV{NameExpression}\{u.\texttt{name}\}\}]$;
+\end{enumerate}
+if $g \neq \texttt{""}$, $\Sigma$ is wrapped in
+\JV{IfStatement}$\{\texttt{condition}=\mathit{parse}(g),
+\texttt{thenStatement}=\JV{Block}\{\Sigma\}\}$ (\ruleref{M8})\\
+Forward & statements appended to the case of $s$ in trigger order
+(\ruleref{M6}), per source state ordered by ($u.\texttt{name}$, $g$, $a$);
+the case body always ends with a \JV{BreakStatement}\\
+Backward & within the case of $s$: each \JV{IfStatement} yields one
+transition with $\texttt{guard} := \mathit{render}(\texttt{condition})$ and
+body from \texttt{thenStatement}; each unwrapped statement sequence yields one
+unguarded transition; $\texttt{trigger} := e$;
+$\texttt{source} := s$; $\texttt{target} := \mathit{vertex}(\texttt{identifier}$
+of the assignment's \texttt{rightHandSide}$)$;
+$\texttt{action} := \mathit{render}$ of the non-hook
+\JV{ExpressionStatement} (hook calls \texttt{enter*/exit*} are consumed by
+\ruleref{M9}); the assignment's \texttt{leftHandSide} selects the region of
+the target (\texttt{state} $\to r_0$, lower-case identifier $\to r_c$)\\
+\bottomrule
+\end{tabular}
+
+\paragraph{Example.} Guarded transition with action and entry action
+(\texttt{red -> green on switch [ready] / beep()}, \texttt{green} has entry
+action \texttt{logOn()}):
+\begin{lstlisting}[basicstyle=\ttfamily\small,frame=single,framerule=0.3pt,columns=flexible]
+Transition{trigger="switch", guard="ready",
+           action="beep()", source=red, target=green}
+
+SwitchCase{labels=[NameExpression{"red"}]}
+  IfStatement{condition=NameExpression{"ready"},
+              thenStatement=Block{statements=[x1,x2,x3,x4]}}
+    ExpressionStatement{MethodCall{methodName="exitRed"}}     x1
+    ExpressionStatement{MethodCall{methodName="beep"}}        x2
+    ExpressionStatement{MethodCall{methodName="enterGreen"}}   x3
+    ExpressionStatement{Assignment{
+      leftHandSide=NameExpression{"state"},
+      operator=assign,
+      rightHandSide=NameExpression{"green"}}}                 x4
+  BreakStatement{}
+\end{lstlisting}
+
+% ================================================================
+\subsection{\ruleref{M8}: Guard/Action Strings $\leftrightarrow$ Expressions}
+\label{sec:m8}
+
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm}p{12.6cm}@{}}
+\toprule
+Condition & the string is in the opaque expression subset (identifiers,
+qualified names, literals \texttt{true}/\texttt{false}/\texttt{null}/numbers/
+strings, method calls, unary \texttt{!}/\texttt{-}, binary
+\texttt{== != < > <= >= \&\& || + - * / \%}, assignments, parentheses)\\
+Source & \texttt{guard} / \texttt{action} / \texttt{entryAction} /
+\texttt{exitAction} : String\\
+Target & \JV{Expression} subtree (\JV{NameExpression},
+\JV{FieldAccess}, \JV{MethodCall}, \JV{BooleanLiteral},
+\JV{NumberLiteral}, \JV{StringLiteral}, \JV{NullLiteral},
+\JV{UnaryExpression}, \JV{BinaryExpression}, \JV{Assignment},
+\JV{ParenthesizedExpression})\\
+Forward & $\mathit{parse} : \texttt{String} \to \JV{Expression}$
+(\texttt{ExprParser.parse}); empty string $\mapsto$ no expression\\
+Backward & $\mathit{render} : \JV{Expression} \to \texttt{String}$
+(\texttt{ExprParser.render}), canonical form;
+$\mathit{render} \circ \mathit{parse} = \mathit{id}$ on canonical strings\\
+\bottomrule
+\end{tabular}
+
+\paragraph{Example.}
+\begin{lstlisting}[basicstyle=\ttfamily\small,frame=single,framerule=0.3pt,columns=flexible]
+Transition{guard="ready && powerOn", ...}
+
+BinaryExpression{operator=and}
+  NameExpression{identifier="ready"}
+  NameExpression{identifier="powerOn"}
+\end{lstlisting}
+
+% ================================================================
+\subsection{\ruleref{M9}: Entry/Exit Actions $\leftrightarrow$ Hook Methods}
+\label{sec:m9}
+
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm}p{12.6cm}@{}}
+\toprule
+Condition & $s.\texttt{entryAction} \neq \texttt{""}$ (resp.\
+$s.\texttt{exitAction} \neq \texttt{""}$) for a \SC{State} $s$ at any depth;
+hooks emitted over $\mathit{allStates}(m)$ sorted by \texttt{name}\\
+Source & \SC{State} $s$ with \texttt{entryAction} $a_e$ (resp.\
+\texttt{exitAction} $a_x$)\\
+Target & \JV{MethodDeclaration} $h$ in $c_1$.\texttt{bodyDeclarations} with
+\texttt{visibility=private}, \texttt{returnType} $=$ \JV{VoidType},
+$h.\texttt{name} = \texttt{"enter"} + s.\texttt{name}$ (resp.\
+\texttt{"exit"} + $s.\texttt{name}$), \texttt{body} $=$ \JV{Block} with one
+\JV{ExpressionStatement}$[\mathit{parse}(a_e)]$ (resp.\ $a_x$) if the string
+is non-empty\\
+Forward & as above; the hook \emph{calls} are inserted into transition
+bodies by \ruleref{M7}, not by this mapping\\
+Backward & a \JV{MethodDeclaration} $h$ with name
+\texttt{"enter"}$+n$ (resp.\ \texttt{"exit"}$+n$) sets
+$\texttt{entryAction} := \mathit{render}(\texttt{body.statements[0].expression})$
+(resp.\ \texttt{exitAction}) of the state named $n$; hook \emph{calls} inside
+case bodies are recognised by the \texttt{enter*/exit*} name pattern and are
+not model constructs\\
+\bottomrule
+\end{tabular}
+
+\paragraph{Example.}
+\begin{lstlisting}[basicstyle=\ttfamily\small,frame=single,framerule=0.3pt,columns=flexible]
+SimpleState{name="green", entryAction="logOn()"}
+
+MethodDeclaration{name="enterGreen", visibility=private,
+                  returnType=VoidType}      h1
+  Block{statements=[s1]}
+    ExpressionStatement{MethodCall{methodName="logOn"}}   s1
+\end{lstlisting}
+
+% ================================================================
+\subsection{Summary of Mappings}
+\label{sec:summary}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Mapping} & \textbf{Statechart} & \textbf{Java}\\
+\midrule
+\ruleref{M1} & \SC{StateMachine} & \JV{ClassDeclaration}\\
+\ruleref{M2} & \SC{State} (top region) & \JV{EnumConstantDeclaration} in $E_M$\\
+\ruleref{M3} & \SC{CompositeState} & \JV{EnumDeclaration} $E_c$ + \JV{FieldDeclaration} $F_c$\\
+\ruleref{M4} & \SC{State} (sub-region) & \JV{EnumConstantDeclaration} in $E_c$\\
+\ruleref{M5} & \SC{Pseudostate} (initial) & \JV{VariableDeclarationFragment.initializer}\\
+\ruleref{M6} & event (trigger value) & \JV{MethodDeclaration} \texttt{on<E>}\\
+\ruleref{M7} & \SC{Transition} & \JV{SwitchCase} body statements\\
+\ruleref{M8} & guard/action strings & \JV{Expression} subtrees\\
+\ruleref{M9} & entry/exit actions & \JV{MethodDeclaration} hooks\\
+\bottomrule
+\end{tabular}
+\caption{The nine abstract-syntax mappings.}
+\label{tab:mappings}
+\end{table}
+
+\section{Well-Formedness Constraints of the Pattern}
+\label{sec:wellformed}
+
+The consistency relation is only defined for statecharts and compilation units
+that satisfy these constraints (checked implicitly by the reference
+implementation):
+
+\begin{enumerate}[nosep]
+  \item exactly one \SC{StateMachine} per dialogue; its name is a valid Java
+        identifier;
+  \item state names within one region are unique and are valid Java enum
+        constant names; composite names do not collide with
+        $\mathit{decap}(\mathit{name})$ of another composite or with
+        \texttt{"state"};
+  \item each composite state owns exactly one region (orthogonal regions are
+        out of scope);
+  \item each region contains at most one initial pseudostate with exactly one
+        outgoing transition;
+  \item at most one transition per (source state, trigger) pair is unguarded
+        (otherwise dispatch order would be observable --- priorities are out
+        of scope);
+  \item guard/action strings are in the opaque subset of \ruleref{M8} or
+        empty;
+  \item the compilation unit contains exactly one \JV{ClassDeclaration}
+        (first in \texttt{typeDeclarations}) and its enums follow the naming
+        scheme of \ruleref{M2}/\ruleref{M3}.
+\end{enumerate}
+
+\section{Complete Object-Diagram Example}
+\label{sec:complete}
+
+The complete example of the concrete-syntax document (Section~5 there),
+rendered as paired object diagrams. Source:
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize,frame=single,framerule=0.3pt,columns=flexible]
+StateMachine{name="Machine", regions=[r1]}
+  Region{vertices=[off, op, p1], transitions=[t0, t1]}         r1
+    SimpleState{name="off"}                                       off
+    CompositeState{name="Operational", regions=[r2]}               op
+      Region{vertices=[idle, run, p2], transitions=[t2, t3]}      r2
+        SimpleState{name="idle"}                                   idle
+        SimpleState{name="running"}                                 run
+        Pseudostate{name="init", kind=initial}                     p2
+    Pseudostate{name="init", kind=initial}                         p1
+    Transition{source=p1, target=off}                              t0
+    Transition{trigger="power", guard="battery > 10",
+               action="boot()", source=off, target=op}             t1
+    Transition{source=p2, target=idle}                             t2  (in r2)
+    Transition{trigger="start", source=idle, target=run}           t3  (in r2)
+\end{lstlisting}
+Target:
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize,frame=single,framerule=0.3pt,columns=flexible]
+CompilationUnit{typeDeclarations=[c1, e1, e2]}
+  ClassDeclaration{name="Machine", bodyDeclarations=[F1,F2,d1,d2]}  c1
+    FieldDeclaration{type=MachineState}                              F1
+      VariableDeclarationFragment{name="state",
+        initializer=NameExpression{"off"}}
+    FieldDeclaration{type=OperationalState}                          F2
+      VariableDeclarationFragment{name="operational",
+        initializer=NameExpression{"idle"}}
+    MethodDeclaration{name="onPower", visibility=public}            d1
+      Block{statements=[w1]}
+        SwitchStatement{selector=NameExpression{"state"},
+                        cases=[k1, k2]}                               w1
+          SwitchCase{labels=[NameExpression{"Operational"]}
+                     body=[BreakStatement]}                           k1
+          SwitchCase{labels=[NameExpression{"off"}]
+                     body=[i1, BreakStatement]}                       k2
+            IfStatement{condition=BinaryExpression{operator=greater,
+                          left=NameExpression{"battery"},
+                          right=NumberLiteral{"10"}},
+                        thenStatement=Block{[x1, x2]}}                i1
+              ExpressionStatement{MethodCall{methodName="boot"}}    x1
+              ExpressionStatement{Assignment{
+                left=NameExpression{"state"}, operator=assign,
+                right=NameExpression{"Operational"}}}                 x2
+    MethodDeclaration{name="onStart", visibility=public}              d2
+      Block{statements=[w2]}
+        SwitchStatement{selector=NameExpression{"state"},
+                        cases=[k3, k4]}                               w2
+          SwitchCase{labels=[NameExpression{"Operational"]}
+                     body=[w3, BreakStatement]}                       k3
+            SwitchStatement{selector=NameExpression{"operational"},
+                            cases=[k5, k6]}                           w3
+              SwitchCase{labels=[NameExpression{"idle"]}
+                         body=[x3, BreakStatement]}                   k5
+                ExpressionStatement{Assignment{
+                  left=NameExpression{"operational"}, operator=assign,
+                  right=NameExpression{"running"}}}                   x3
+              SwitchCase{labels=[NameExpression{"running"]}
+                         body=[BreakStatement]}                       k6
+          SwitchCase{labels=[NameExpression{"off"}]
+                     body=[BreakStatement]}                           k4
+  EnumDeclaration{name="MachineState",
+                  constants=[Operational, off]}                      e1
+  EnumDeclaration{name="OperationalState",
+                  constants=[idle, running]}                         e2
+\end{lstlisting}
+
+The trace links maintained by the \JV{Correspondence} map connect:
+$m \leftrightarrow c_1$ (\ruleref{M1}); each top-level state $\leftrightarrow$
+its constant in $e_1$ (\ruleref{M2}); $op \leftrightarrow e_2$ and each
+sub-state $\leftrightarrow$ its constant in $e_2$ (\ruleref{M3},
+\ruleref{M4}); each state $\leftrightarrow$ its \JV{SwitchCase} in every
+dispatch method (\ruleref{M7}).
+
+\end{document}

@@ -1,0 +1,15 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: BenchmarxUmlToJava
+Bundle-SymbolicName: BenchmarxUmlToJava
+Bundle-Version: 1.0.0.qualifier
+Require-Bundle: org.eclipse.core.runtime;bundle-version="3.12.0",
+ org.eclipse.emf.ecore;bundle-version="2.11.2",
+ org.eclipse.emf.ecore.xmi;bundle-version="2.11.1",
+ org.eclipse.emf.common;bundle-version="2.11.1",
+ Benchmarx;bundle-version="1.0.0",
+ Uml;bundle-version="1.0.0",
+ Java;bundle-version="1.0.0"
+Automatic-Module-Name: BenchmarxUmlToJava
+Export-Package: org.benchmarx.examples.uml2java.testsuite,
+ org.benchmarx.examples.uml2java.implementations.handwritten

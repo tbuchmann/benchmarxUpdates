@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="ASCII"?>
+<uml:Model xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:uml="platform:/plugin/Uml/model/Uml.ecore" name="UmlModel">
+  <nestedPackages name="model">
+    <packagedElements xsi:type="uml:Class" name="Person">
+      <ownedAttributes name="name" type="//@nestedPackages.1/@packagedElements.0"/>
+    </packagedElements>
+    <packagedElements xsi:type="uml:Class" name="Company">
+      <ownedAttributes name="name" type="//@nestedPackages.1/@packagedElements.0"/>
+      <ownedAttributes name="value" type="//@nestedPackages.1/@packagedElements.1"/>
+    </packagedElements>
+    <packagedElements xsi:type="uml:Class" name="Department">
+      <ownedAttributes name="name" type="//@nestedPackages.1/@packagedElements.0"/>
+    </packagedElements>
+  </nestedPackages>
+  <nestedPackages name="PrimitiveTypes">
+    <packagedElements xsi:type="uml:PrimitiveType" name="String"/>
+    <packagedElements xsi:type="uml:PrimitiveType" name="Integer"/>
+  </nestedPackages>
+</uml:Model>

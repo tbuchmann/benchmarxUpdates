@@ -1,0 +1,589 @@
+% ============================================================================
+% UML2Java — AST Correspondence Between the Two Metamodels
+% ============================================================================
+% Companion to uml2java-transformation-spec.tex. While that document describes
+% the transformation at the language level (which construct maps to which,
+% under which conditions), this document describes the mapping at the level of
+% the two Ecore metamodels: which EClass, EAttribute and EReference of
+% Uml.ecore corresponds to which EClass, EAttribute and EReference of
+% Java.ecore, how composite structures are re-shaped, and which metamodel
+% features are left unused.
+%
+% Build:  pdflatex uml2java-ast-correspondence.tex
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black]{hyperref}
+\usepackage{enumitem}
+
+\lstdefinelanguage{javatext}{
+  morekeywords={package, class, interface, enum, public, private, protected,
+                static, final, abstract, extends, implements, permits, void,
+                int, boolean, double, return, null, List, String, Nullable,
+                Min, Max},
+  sensitive=true,
+  morecomment=[l]{//},
+}
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries,
+  columns=flexible,
+  frame=single,
+  framerule=0.3pt,
+  rulecolor=\color{black!40},
+  xleftmargin=1em,
+  breaklines=true,
+}
+
+\newcommand{\uml}[1]{\textsf{#1}}
+\newcommand{\java}[1]{\texttt{#1}}
+\newcommand{\fwd}{\ensuremath{\longrightarrow}}
+\newcommand{\bwd}{\ensuremath{\longleftarrow}}
+\newcommand{\feat}[2]{\java{#1}\texttt{::}\allowbreak\java{#2}}
+\newcommand{\ufeat}[2]{\uml{#1}\texttt{::}\allowbreak\uml{#2}}
+
+\title{\textbf{UML2Java --- AST Correspondence Between the Two Metamodels}\\
+\large How the abstract-syntax concepts of \texttt{Uml.ecore} and
+\texttt{Java.ecore} are mapped onto each other}
+\author{Benchmarx example \texttt{uml2java}}
+\date{October 2026}
+
+\begin{document}
+\maketitle
+
+\tableofcontents
+
+% ----------------------------------------------------------------------------
+\section{Purpose and scope}
+
+The language-level specification (\emph{uml2java-transformation-spec})
+describes \emph{what} is transformed. This document describes \emph{how} the
+transformation is expressed in terms of the two Ecore metamodels: for every
+mapped construct, which \uml{EClass} of \texttt{Uml.ecore} becomes which
+\java{EClass} of \texttt{Java.ecore}, which attributes and references feed
+which, and where the composite structure is deliberately \emph{re-shaped}
+rather than translated one-to-one.
+
+The two metamodels differ fundamentally in shape:
+
+\begin{itemize}[nosep]
+  \item \texttt{Uml.ecore} is a \emph{flat graph}: packages contain
+  classifiers, classifiers own features, associations are separate objects
+  referencing their ends, and generalizations are standalone relationship
+  objects.
+  \item \texttt{Java.ecore} is a \emph{nested AST}: one
+  \java{CompilationUnit} owns all type declarations, declarations own their
+  members, and every structural fact (inheritance, association accessors,
+  multiplicity bounds) is expressed \emph{inside} the declaration tree.
+\end{itemize}
+
+Consequently most mapping rules are not 1:1 node renamings but
+\emph{re-shapings}: one UML object may expand into several Java nodes
+(association end \fwd{} field + getter + setter), and one Java node may
+encode information that lives in several UML places (a field's annotations
+encode multiplicity bounds).
+
+% ----------------------------------------------------------------------------
+\section{Correspondence model}
+
+The implementation maintains a bidirectional correspondence map
+(\java{Correspondence}, a hand-written bimap) between UML and Java
+\java{EObject}s. Its granularity defines what ``corresponds'' means here:
+
+\begin{itemize}[nosep]
+  \item \textbf{1:1 links} exist for elements that have a single counterpart:
+  \uml{Model}$\leftrightarrow$\java{CompilationUnit},
+  \uml{Class}$\leftrightarrow$\java{ClassDeclaration},
+  \uml{Property}$\leftrightarrow$\java{FieldDeclaration} (or the derived
+  getter), \uml{Operation}$\leftrightarrow$\java{MethodDeclaration}, etc.
+  \item \textbf{Null links} mark UML elements with \emph{no} Java counterpart
+  (\uml{Association}, \uml{Generalization}, \uml{InterfaceRealization},
+  \uml{PrimitiveType}, non-navigable ends): they are registered so
+  incremental propagation can recognise them as ``already handled''.
+  \item \textbf{No links} exist for \emph{derived} Java nodes: the accessor
+  methods (getter/setter/add/remove) generated for a property are plain AST
+  children of the class declaration; only the \java{FieldDeclaration} is
+  linked to the \uml{Property} (or, for derived properties, the getter).
+  Backward, accessors are re-recognised structurally, not via
+  correspondence.
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+\section{Type system correspondence}
+
+\subsection{Type nodes}
+
+\begin{center}\small
+\begin{tabular}{p{5.4cm}p{5.6cm}p{3.6cm}}
+  \toprule
+  \uml{Uml.ecore} & \java{Java.ecore} & Notes \\
+  \midrule
+  \feat{Type}{(abstract)} & \feat{Type}{(abstract)} & both abstract roots \\
+  \feat{PrimitiveType}{name} & \feat{PrimitiveType}{kind} & see \S\ref{sec:primitives} \\
+  \feat{Classifier}{name} & \feat{ClassOrInterfaceType}{name} & by-name reference \\
+  --- & \feat{ClassOrInterfaceType}{typeArguments} & \java{List<T>} encoding \\
+  --- & \feat{TypeArgument}{wildcard, bound} & only \java{NONE} + bound used \\
+  \feat{Type}{(null)} & \feat{VarType}{} & untyped property maps to \java{var} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Key re-shaping.} UML references types \emph{by object}
+(\feat{Property}{type} is a cross-reference to the \uml{Type} object). Java
+references types \emph{by name}: a \java{ClassOrInterfaceType} is a fresh
+containment node carrying only the name. The transformation therefore
+resolves \feat{Property}{type} to a name and materialises a new type node for
+\emph{every} occurrence --- a field, its getter's return type, and each
+accessor's parameter each get their \emph{own} type node (containment
+references cannot be shared).
+
+\begin{lstlisting}[language=javatext]
+// one UML Property typed by class Company expands to:
+@Nullable private Company employer;              // type node #1
+public Company getEmployer() { ... }             // type node #2
+public void setEmployer(Company employer) { }    // type node #3
+\end{lstlisting}
+
+\subsection{Primitive types}\label{sec:primitives}
+
+\begin{center}\small
+\begin{tabular}{p{5.4cm}p{5.6cm}p{3.6cm}}
+  \toprule
+  \feat{PrimitiveType}{name} (UML) & \feat{PrimitiveType}{kind} (Java) & backward \\
+  \midrule
+  \uml{String}  & \java{STRING} rendered as reference type \java{String} & \uml{String} \\
+  \uml{Integer}, \uml{UnlimitedNatural} & \java{INT} & \uml{Integer} \\
+  \uml{Boolean} & \java{BOOLEAN} & \uml{Boolean} \\
+  \uml{Real}, \uml{Double}, \uml{Float} & \java{DOUBLE} & \uml{Real} \\
+  other & \java{ClassOrInterfaceType} of the same name & same-named primitive \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Note the asymmetry: \uml{String} is a \emph{primitive type} in the UML
+metamodel but maps to a \emph{reference type} (\java{ClassOrInterfaceType})
+in Java, while \uml{Integer} maps to the \emph{primitive} \java{int}.
+Backward, \java{String} is recognised by name and decoded to the
+\uml{String} primitive; \java{int} decodes to \uml{Integer}.
+
+\subsection{Multiplicity encoding via annotations}
+
+UML stores bounds structurally (\feat{Property}{lower},
+\feat{Property}{upper}); Java has no multiplicity concept. The bounds are
+encoded as \java{Annotation}s on the \java{AnnotatedElement} (field or
+getter):
+
+\begin{center}\small
+\begin{tabular}{p{5.4cm}p{5.6cm}p{3.6cm}}
+  \toprule
+  UML bounds & Java encoding & backward decoding \\
+  \midrule
+  $[1..1]$ & (no annotation) & $l{=}1$, $u{=}1$ \\
+  $[0..1]$ & \java{@Nullable} & $l{=}0$, $u{=}1$ \\
+  $[0..*]$ & \java{List<T>} & $l{=}0$, $u{=}{-}1$ \\
+  $[l..*]$, $l{>}0$ & \java{List<T>} + \java{@Min($l$)} & $l{=}$\java{@Min}, $u{=}{-}1$ \\
+  $[l..u]$, $u{\geq}2$ & \java{List<T>} + \java{@Min($l$)}\,@\java{@Max($u$)} & both annotations \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+The annotation AST is:
+\begin{lstlisting}[language=javatext]
+Annotation
+  type  : ClassOrInterfaceType { name = "Min" | "Max" | "Nullable" }
+  values: AnnotationValuePair { name = "value", value = NumberLiteral }
+\end{lstlisting}
+\java{@Nullable} is a marker annotation (no values). Backward, the
+decoder reads the annotation value pair as an integer token.
+
+% ----------------------------------------------------------------------------
+\section{Classifier correspondence}
+
+\subsection{ClassDeclaration}
+
+\begin{center}\small
+\begin{tabular}{p{5.4cm}p{5.6cm}p{3.6cm}}
+  \toprule
+  \feat{Class}{...} (UML) & \feat{ClassDeclaration}{...} (Java) & Notes \\
+  \midrule
+  \feat{NamedElement}{name} & \feat{TypeDeclaration}{name} & 1:1 \\
+  \feat{NamedElement}{visibility} & \feat{TypeDeclaration}{visibility} & 1:1 enum \\
+  \feat{Class}{isAbstract} & \feat{ClassDeclaration}{isAbstract} & 1:1 \\
+  \feat{Class}{isFinalSpecialization} & \feat{TypeDeclaration}{isFinal} & renamed \\
+  \feat{Class}{ownedAttributes} & \feat{TypeDeclaration}{bodyDeclarations} & flattened \\
+  \feat{Class}{ownedOperations} & \feat{TypeDeclaration}{bodyDeclarations} & flattened \\
+  \feat{Class}{ownedAssociations} & --- & no Java counterpart \\
+  \feat{BehavioredClassifier}{interfaceRealizations} & \feat{ClassDeclaration}{permits} & re-shaped \\
+  \feat{Classifier}{generalizations} & \feat{ClassDeclaration}{superclass} & re-shaped \\
+  \feat{Class}{nestedClassifiers} & --- & unused \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Re-shaping: containment flattening.} UML separates attributes and
+operations into two ordered lists; Java has a single
+\java{bodyDeclarations} list holding fields, methods and initializers
+interleaved. The forward direction emits all fields first, then all methods;
+the comparators normalise by sorting members by name, so the interleaving is
+insensitive for comparison.
+
+\begin{sloppypar}
+\textbf{Re-shaping: relationships inlined.} UML models inheritance and
+realization as standalone relationship objects
+(\uml{Generalization}, \uml{InterfaceRealization}) held in the
+\feat{Classifier}{generalizations} and
+\feat{BehavioredClassifier}{interfaceRealizations} containments.
+Java expresses both as \emph{references to type nodes} on the
+declaration:
+\end{sloppypar}
+
+\begin{center}\small
+\begin{tabular}{p{5.4cm}p{5.6cm}p{3.6cm}}
+  \toprule
+  UML relationship & Java target & Condition \\
+  \midrule
+  \feat{Generalization}{general} is \uml{Class} & \feat{ClassDeclaration}{superclass} & single inheritance \\
+  \feat{Generalization}{general} is \uml{Interface} & \feat{ClassDeclaration}{permits} & class realizes interface \\
+  \feat{Generalization}{general} is \uml{Interface} & \feat{InterfaceDeclaration}{extendedInterfaces} & interface extends interface \\
+  \feat{InterfaceRealization}{contract} & \feat{ClassDeclaration}{permits} & realization \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Both UML relationship objects are linked to \java{null} in the
+correspondence: they have no own Java node, their effect is folded into the
+declaration. The \java{permits} reference (semantically Java's ``sealed
+permits'' clause) is \emph{reused} as the ``implements'' encoding because
+\texttt{Java.ecore} has no dedicated \java{implements} reference for classes
+(\java{EnumDeclaration.implementsInterfaces} exists but is not used for
+class-level realization).
+
+\subsection{InterfaceDeclaration and EnumDeclaration}
+
+\begin{center}\small
+\begin{tabular}{p{5.4cm}p{5.6cm}p{3.6cm}}
+  \toprule
+  \uml{Uml.ecore} & \java{Java.ecore} & Notes \\
+  \midrule
+  \feat{Interface}{name, visibility} & \feat{InterfaceDeclaration}{name, visibility} & 1:1 \\
+  \feat{Interface}{ownedAttributes} & \feat{TypeDeclaration}{bodyDeclarations} & fields \\
+  \feat{Interface}{ownedOperations} & \feat{TypeDeclaration}{bodyDeclarations} & bodyless methods \\
+  \feat{Interface}{generalizations} & \feat{InterfaceDeclaration}{extendedInterfaces} & re-shaped \\
+  \feat{Enumeration}{ownedLiterals} & \feat{EnumDeclaration}{constants} & 1:1 per literal \\
+  \feat{EnumerationLiteral}{name} & \feat{EnumConstantDeclaration}{name} & 1:1 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+% ----------------------------------------------------------------------------
+\section{Feature correspondence}
+
+\subsection{Property \fwd{} FieldDeclaration + accessors (1:n)}
+
+A non-derived property expands into \emph{up to four} Java nodes. The field
+is always \java{private}; the accessors carry the property's visibility.
+
+\begin{center}\small
+\begin{tabular}{p{5.0cm}p{5.6cm}p{4.0cm}}
+  \toprule
+  \feat{Property}{...} (UML) & \java{Java.ecore} node(s) & Notes \\
+  \midrule
+  \feat{NamedElement}{name} & \feat{VariableDeclarationFragment}{name} & indirection \\
+  \feat{NamedElement}{visibility} & \feat{BodyDeclaration}{visibility} of the accessors & field stays \java{private} \\
+  \feat{Property}{type} + bounds & \feat{FieldDeclaration}{type} & see \S3 \\
+  \feat{Feature}{isStatic} & \feat{FieldDeclaration}{isStatic} + \feat{MethodDeclaration}{isStatic} & on field and accessors \\
+  \feat{Property}{isReadOnly} & no mutator; \feat{FieldDeclaration}{isFinal} & encoding by absence \\
+  \feat{Property}{isDerived} & (no field; getter instead) & re-shaped \\
+  \feat{Property}{defaultValue} & \feat{VariableDeclarationFragment}{initializer} & re-shaped \\
+  \feat{Property}{aggregation} & --- & preserved on the end only \\
+  \feat{Property}{association} & --- & structural, no Java trace \\
+  (generated) & \feat{MethodDeclaration}{getXxx} & always \\
+  (generated) & \feat{MethodDeclaration}{setXxx} & single, writable \\
+  (generated) & \feat{MethodDeclaration}{addXxx}, \feat{MethodDeclaration}{removeXxx} & multi, writable \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Re-shaping: name indirection.} In UML the name is an attribute of
+the property itself; in Java the field's name lives in the
+\java{VariableDeclarationFragment}. The transformation always creates
+\emph{exactly one} fragment per field; multi-fragment declarations
+(\java{int a, b;}) are never generated.
+
+\textbf{Re-shaping: default value to initializer.} The string-typed
+\feat{Property}{defaultValue} is parsed into a typed \java{Expression}:
+\java{StringLiteral} for \uml{String} (and as fallback for unknown types),
+\java{NumberLiteral} for \uml{Integer}/\uml{UnlimitedNatural},
+\java{BooleanLiteral} for \uml{Boolean}. Backward, the initializer's node
+type determines the decoding.
+
+\subsection{Derived property \fwd{} MethodDeclaration}
+
+A derived property produces \emph{no} \java{FieldDeclaration}. Instead:
+
+\begin{center}\small
+\begin{tabular}{p{5.4cm}p{5.6cm}p{3.6cm}}
+  \toprule
+  \feat{Property}{...} (UML) & \feat{MethodDeclaration}{...} (Java) & Notes \\
+  \midrule
+  \feat{NamedElement}{name} $n$ & \feat{MethodDeclaration}{name} = \java{get} + cap($n$) & prefixed \\
+  \feat{Property}{type} + bounds & \feat{MethodDeclaration}{returnType} & + annotations \\
+  (concrete owner) & \feat{MethodDeclaration}{body} = \java{return null;} & placeholder \\
+  (abstract owner / interface) & \feat{MethodDeclaration}{body} = \java{null} & abstract \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Backward, the getter pattern is recognised \emph{negatively}: a
+\java{getXxx} with no parameters, no \java{setXxx}/\java{addXxx}/
+\java{removeXxx}, and no field named $xxx$ is a derived property. The same
+\java{getXxx} shape with a matching field is instead an accessor of that
+field (see \S\ref{sec:accessors}).
+
+\subsection{Operation \fwd{} MethodDeclaration}
+
+\begin{center}\small
+\begin{tabular}{p{5.4cm}p{5.6cm}p{3.6cm}}
+  \toprule
+  \feat{Operation}{...} (UML) & \feat{MethodDeclaration}{...} (Java) & Notes \\
+  \midrule
+  \feat{NamedElement}{name} & \feat{MethodDeclaration}{name} & 1:1 \\
+  \feat{NamedElement}{visibility} & \feat{BodyDeclaration}{visibility} & 1:1 \\
+  \feat{Feature}{isStatic} & \feat{MethodDeclaration}{isStatic} & 1:1 \\
+  \feat{Operation}{isFinal} & \feat{MethodDeclaration}{isFinal} & 1:1 \\
+  \feat{Operation}{isAbstract} & \feat{MethodDeclaration}{isAbstract} & + no body \\
+  \feat{Operation}{ownedParameters} (IN/INOUT) & \feat{MethodDeclaration}{parameters} & re-shaped \\
+  \feat{Operation}{ownedParameters} (RETURN) & \feat{MethodDeclaration}{returnType} & re-shaped \\
+  \feat{Operation}{raisedExceptions} & \feat{MethodDeclaration}{thrownExceptions} & classes/interfaces only \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Re-shaping: return parameter extraction.} UML models the return
+value as a \uml{Parameter} with \feat{Parameter}{direction} =
+\uml{RETURN} inside \feat{Operation}{ownedParameters}; Java has a dedicated
+\java{returnType} reference. The forward direction filters the parameter
+list by direction; backward, the return type is re-materialised as a
+\uml{Parameter} named \java{"return"} with \feat{Parameter}{lower}$=1$,
+\feat{Parameter}{upper}$=1$.
+
+\textbf{Body policy.} A method gets an empty \java{Block} unless it is
+abstract or declared in an interface (body \java{null}).
+
+% ----------------------------------------------------------------------------
+\section{Association ends and the accessor patterns}\label{sec:accessors}
+
+The most substantial re-shaping: a UML navigable end (a \uml{Property} with
+\feat{Property}{association} $\neq$ \java{null}, owned in
+\feat{Class}{ownedAttributes}) expands into \emph{up to four} Java members.
+Only the field is correspondence-linked; the accessors are derived AST
+children.
+
+\subsection{Forward expansion}
+
+\begin{center}\small
+\begin{tabular}{p{5.4cm}p{5.6cm}p{3.6cm}}
+  \toprule
+  End shape & Java members generated & Names \\
+  \midrule
+  single ($u \leq 1$) & field + getter + setter & \java{name}, \java{getName}, \java{setName} \\
+  multi ($u > 1$ or $u{=}{-}1$) & field + getter + add + remove & \java{names}, \java{getNames}, \java{addNames}, \java{removeNames} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+All accessors are \java{public}; the field is \java{private} (or
+\java{public} without accessors under the field-only decision). Getter and
+setter bodies are trivial (\java{return name;} / empty); add/remove bodies
+are empty. Accessor parameters are typed with \emph{fresh} type nodes.
+
+\subsection{Backward recognition}
+
+Backward, the accessor patterns are recognised per class by grouping
+\java{bodyDeclarations} into fields (by fragment name) and methods (by
+name), then classifying each field. Read-only is encoded by the
+\emph{absence of a mutator}; the property's visibility is taken from the
+accessor (or from the field when no accessor exists):
+
+\begin{center}\small
+\begin{tabular}{p{4.8cm}p{4.6cm}p{5.2cm}}
+  \toprule
+  Observed Java pattern & Interpreted as & UML result \\
+  \midrule
+  field + \java{getXxx} + mutator(s) & writable property & end candidate if class-typed (paired in pass 2); visibility from accessor \\
+  \java{List} field + \java{getXxx} + (\java{addXxx} or \java{removeXxx}) & writable multi-valued property & end candidate, $u{=}{-}1$ \\
+  field + \java{getXxx}, no mutator & read-only property & \feat{Property}{isReadOnly} $=$ true; visibility from accessor \\
+  bare field, no accessors & read-only property & \uml{isReadOnly}, visibility \uml{private} (from the field) \\
+  lone \java{getXxx}, no field & derived property & \feat{Property}{isDerived} $=$ true \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Pairing (pass 2).} End candidates are paired into \uml{Association}
+objects: an end owned by $C_1$ typed $C_2$ pairs with the first unpaired
+candidate owned by $C_2$ typed $C_1$; the association is owned by $C_1$ (in
+\feat{Class}{ownedAssociations}) and both ends are registered in
+\feat{Association}{memberEnds}. A candidate whose type is not a known class
+(e.g.\ a primitive) is demoted to a plain attribute with the resolved type.
+A class-typed writable property with no opposite candidate becomes a
+\emph{one-way} association (single member end).
+
+\subsection{Non-navigable ends}
+
+A \uml{Property} that is a member end but \emph{not} owned in any class's
+\feat{Class}{ownedAttributes} (note: \feat{Association}{memberEnds} is a
+non-containment reference, so such ends have \java{eContainer} $=$
+\java{null}) produces no Java member. It is correspondence-linked to
+\java{null}.
+
+% ----------------------------------------------------------------------------
+\section{Package and root correspondence}
+
+\begin{center}\small
+\begin{tabular}{p{5.4cm}p{5.6cm}p{3.6cm}}
+  \toprule
+  \uml{Uml.ecore} & \java{Java.ecore} & Notes \\
+  \midrule
+  \feat{Model}{(root)} & \feat{CompilationUnit}{} & 1:1 \\
+  \feat{Package}{nestedPackages} (hierarchy) & \feat{PackageDeclaration}{name} & flattened to dotted name \\
+  \feat{Package}{packagedElements} & \feat{CompilationUnit}{typeDeclarations} & all levels merged \\
+  \feat{Package}{name} = \uml{PrimitiveTypes} & --- & never rendered \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Re-shaping: hierarchy flattening.} The UML package tree is a
+containment hierarchy of \uml{Package} objects; Java has a single
+\java{PackageDeclaration} with a dotted \feat{PackageDeclaration}{name}.
+Forward, the name is the concatenation of all non-\uml{PrimitiveTypes}
+package names along each root path. Backward, the name is split on
+``\texttt{.}'' and the \uml{Package} hierarchy is re-materialised (existing
+same-named packages are reused). Only the \emph{innermost} package of each
+root path is correspondence-linked to the \java{PackageDeclaration}.
+
+% ----------------------------------------------------------------------------
+\section{Elements without correspondence}
+
+Several UML elements have no single Java counterpart node. The
+correspondence map is a node-level bimap, so such elements are registered
+with a \java{null} link. This does \emph{not} mean ``no correspondence'':
+it means the element is realised \emph{distributedly} and must be located
+through its children or its ends. The \uml{Association} is the clearest
+case --- it maps 1:n to the field+accessor sets of up to two classes (6--8
+Java nodes); its pragmatic anchors are the end properties (each end $\leftrightarrow$ its field, 1:1), from which the association is re-derived
+backward in pass 2. The null link still serves incremental propagation: it
+marks the element as ``already handled'' so the propagator neither
+re-transforms it nor throws, and it gives the delete handler the anchor from
+which both ends can be found.
+
+\begin{center}\small
+\begin{tabular}{p{5.4cm}p{5.6cm}p{3.6cm}}
+  \toprule
+  \uml{Uml.ecore} element & Treatment & Reason \\
+  \midrule
+  \feat{Association}{} & corr.\ link to \java{null} & realised distributedly (1:n); anchored via its ends \\
+  \feat{Generalization}{} & corr.\ link to \java{null} & folded into \java{superclass}/\java{permits} \\
+  \feat{InterfaceRealization}{} & corr.\ link to \java{null} & folded into \java{permits} \\
+  \feat{PrimitiveType}{} & corr.\ link to \java{null} & referenced, never declared \\
+  non-navigable \feat{Property}{} & corr.\ link to \java{null} & no owner class \\
+  \feat{Signal}{}, \feat{Reception}{} & ignored & out of scope \\
+  \feat{DataType}{} (non-primitive) & ignored & out of scope \\
+  \feat{Component}{} & ignored & out of scope \\
+  \feat{Dependency}{}, \feat{Usage}{} & ignored & out of scope \\
+  \feat{Comment}{} & ignored & out of scope \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\begin{sloppypar}
+On the Java side, large parts of \texttt{Java.ecore} are never produced by
+the transformation and remain unused: statements and expressions beyond the
+trivial accessor bodies (\java{IfStatement}, \java{ForStatement},
+\java{LambdaExpression}, \dots), \java{ConstructorDeclaration},
+\java{InitializerBlock}, \java{RecordDeclaration}, \java{ImportDeclaration},
+\java{TypeParameter}, generics machinery (\java{TypeVariable},
+\java{WildcardKind} beyond \java{NONE}), and the modifiers
+\java{isTransient}, \java{isVolatile}, \java{isNative},
+\java{isSynchronized}, \java{isDefault}, \java{isStrictFp},
+\java{isSealed}, \java{isAnnotation}.
+These exist so the benchmark can be extended; tools are free to map more
+constructs, but the test suite only exercises the subset above.
+\end{sloppypar}
+
+% ----------------------------------------------------------------------------
+\section{Worked example: one association end through both metamodels}
+
+\textbf{UML AST (XMI sketch):}
+\begin{lstlisting}[language=javatext]
+Class { name="Person"
+  ownedAttributes: Property { name="employer", lower=0, upper=1,
+                              type=Class{Company}, association=Assoc } }
+Association { memberEnds: [ Property{employer}, Property{employees} ] }
+\end{lstlisting}
+
+\fwd{} \textbf{Java AST (XMI sketch):}
+\begin{lstlisting}[language=javatext]
+ClassDeclaration { name="Person"
+  bodyDeclarations: [
+    FieldDeclaration { visibility=private
+      annotations: [ Annotation { type=ClassOrInterfaceType{"Nullable"} } ]
+      type: ClassOrInterfaceType { name="Company" }        // node #1
+      fragments: [ VariableDeclarationFragment { name="employer" } ] }
+    MethodDeclaration { name="getEmployer", visibility=public
+      returnType: ClassOrInterfaceType { name="Company" }  // node #2
+      body: Block { statements: [ ReturnStatement { NameExpression } ] } }
+    MethodDeclaration { name="setEmployer", visibility=public
+      returnType: VoidType
+      parameters: [ SingleVariableDeclaration { name="employer",
+        type: ClassOrInterfaceType { name="Company" } } ]  // node #3
+      body: Block { } } ] }
+\end{lstlisting}
+
+\begin{sloppypar}
+Correspondence after the step: \uml{Property}\,(employer)
+$\leftrightarrow$ \java{FieldDeclaration}; the two
+\java{MethodDeclaration}s and all three \java{ClassOrInterfaceType} nodes
+are unlinked AST children. \bwd{}: the field+getter+setter pattern is
+recognised, an \uml{Association} is created, and the end is paired with the
+opposite candidate from \java{Company}.
+\end{sloppypar}
+
+% ----------------------------------------------------------------------------
+\section{Summary: correspondence granularity}
+
+\begin{longtable}{p{5.4cm}p{5.6cm}p{3.6cm}}
+  \toprule
+  \textbf{UML node} & \textbf{Java node(s)} & \textbf{Correspondence} \\
+  \midrule
+  \endhead
+  \feat{Model}{} & \feat{CompilationUnit}{} & 1:1 \\
+  \feat{Package}{} (innermost) & \feat{PackageDeclaration}{} & 1:1 \\
+  \feat{Class}{} & \feat{ClassDeclaration}{} & 1:1 \\
+  \feat{Interface}{} & \feat{InterfaceDeclaration}{} & 1:1 \\
+  \feat{Enumeration}{} & \feat{EnumDeclaration}{} & 1:1 \\
+  \feat{EnumerationLiteral}{} & \feat{EnumConstantDeclaration}{} & 1:1 \\
+  \feat{Property}{} (attribute) & \feat{FieldDeclaration}{} (+1 fragment) & 1:1 \\
+  \feat{Property}{} (derived) & \feat{MethodDeclaration}{} (getter) & 1:1 \\
+  \feat{Property}{} (navigable end) & field + accessors & field only \\
+  \feat{Property}{} (non-navigable) & --- & null link \\
+  \feat{Operation}{} & \feat{MethodDeclaration}{} & 1:1 \\
+  \feat{Parameter}{} (IN) & \feat{SingleVariableDeclaration}{} & 1:1 \\
+  \feat{Parameter}{} (RETURN) & \feat{MethodDeclaration}{returnType} & folded \\
+  \feat{Association}{} & field+accessor sets of both classes & null link (1:n) \\
+  \feat{Generalization}{} & --- & null link \\
+  \feat{InterfaceRealization}{} & --- & null link \\
+  \feat{PrimitiveType}{} & --- & null link \\
+  (unlinked) & accessor \java{MethodDeclaration}s & structural only \\
+  (unlinked) & \java{ClassOrInterfaceType} nodes & per-occurrence \\
+  (unlinked) & \java{VariableDeclarationFragment} & child of field \\
+  (unlinked) & \java{Annotation} nodes & child of field/getter \\
+  \bottomrule
+\end{longtable}
+
+\end{document}

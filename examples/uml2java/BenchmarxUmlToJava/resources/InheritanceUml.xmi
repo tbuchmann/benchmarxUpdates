@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="ASCII"?>
+<uml:Model xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:uml="platform:/plugin/Uml/model/Uml.ecore" name="UmlModel">
+  <nestedPackages name="model">
+    <packagedElements xsi:type="uml:Class" name="Animal">
+      <ownedAttributes name="name" type="//@nestedPackages.1/@packagedElements.0"/>
+    </packagedElements>
+    <packagedElements xsi:type="uml:Class" name="Dog">
+      <generalizations general="//@nestedPackages.0/@packagedElements.0"/>
+    </packagedElements>
+    <packagedElements xsi:type="uml:Interface" name="Pet">
+      <ownedOperations name="getName">
+        <ownedParameters name="return" direction="return" type="//@nestedPackages.1/@packagedElements.0"/>
+      </ownedOperations>
+    </packagedElements>
+    <packagedElements xsi:type="uml:Class" name="Cat">
+      <interfaceRealizations contract="//@nestedPackages.0/@packagedElements.2"/>
+    </packagedElements>
+    <packagedElements xsi:type="uml:Enumeration" name="Color">
+      <ownedLiterals name="RED"/>
+      <ownedLiterals name="GREEN"/>
+    </packagedElements>
+  </nestedPackages>
+  <nestedPackages name="PrimitiveTypes">
+    <packagedElements xsi:type="uml:PrimitiveType" name="String"/>
+  </nestedPackages>
+</uml:Model>

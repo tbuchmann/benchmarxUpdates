@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="ASCII"?>
+<uml:Model xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:uml="platform:/plugin/Uml/model/Uml.ecore" name="UmlModel">
+  <nestedPackages name="model">
+    <packagedElements xsi:type="uml:Class" name="Shape" isAbstract="true">
+      <ownedOperations name="area" isAbstract="true">
+        <ownedParameters name="return" direction="return" type="//@nestedPackages.1/@packagedElements.0"/>
+      </ownedOperations>
+      <ownedOperations name="describe">
+        <ownedParameters name="prefix" type="//@nestedPackages.1/@packagedElements.1"/>
+        <ownedParameters name="return" direction="return" type="//@nestedPackages.1/@packagedElements.1"/>
+      </ownedOperations>
+    </packagedElements>
+  </nestedPackages>
+  <nestedPackages name="PrimitiveTypes">
+    <packagedElements xsi:type="uml:PrimitiveType" name="Real"/>
+    <packagedElements xsi:type="uml:PrimitiveType" name="String"/>
+  </nestedPackages>
+</uml:Model>

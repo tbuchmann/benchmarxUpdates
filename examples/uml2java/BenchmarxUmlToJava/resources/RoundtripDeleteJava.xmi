@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="ASCII"?>
+<java:CompilationUnit xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:java="platform:/plugin/Java/model/Java.ecore">
+  <packageDecl name="model"/>
+</java:CompilationUnit>

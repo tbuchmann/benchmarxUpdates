@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="ASCII"?>
+<java:CompilationUnit xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:java="platform:/plugin/Java/model/Java.ecore">
+  <packageDecl name="model"/>
+  <typeDeclarations xsi:type="java:ClassDeclaration" name="Shape" visibility="public" isAbstract="true">
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="area" isAbstract="true">
+      <returnType xsi:type="java:PrimitiveType" kind="double"/>
+    </bodyDeclarations>
+    <bodyDeclarations xsi:type="java:MethodDeclaration" visibility="public" name="describe">
+      <returnType xsi:type="java:ClassOrInterfaceType" name="String"/>
+      <parameters name="prefix">
+        <type xsi:type="java:ClassOrInterfaceType" name="String"/>
+      </parameters>
+      <body/>
+    </bodyDeclarations>
+  </typeDeclarations>
+</java:CompilationUnit>
